@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { Location } from "../../mock-data/types";
 import LocationCard from "./LocationCard";
 
@@ -9,6 +9,8 @@ interface LocationListProps {
   kicker: string;
   kind: "recurring" | "one-time";
   locations: Location[];
+  totalCount: number;
+  unplannedCount: number;
   scheduledDateByLocation: Map<string, string>;
   locationsPlacedThisWeek: Set<string>;
   visibleCount: number;
@@ -29,6 +31,8 @@ export default function LocationList({
   kicker,
   kind,
   locations,
+  totalCount,
+  unplannedCount,
   scheduledDateByLocation,
   locationsPlacedThisWeek,
   visibleCount,
@@ -44,6 +48,14 @@ export default function LocationList({
   onAdd,
 }: LocationListProps) {
   const locationListRef = useRef<HTMLDivElement>(null);
+  const [search, setSearch] = useState("");
+  const matchingLocations = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase("fi-FI");
+    if (!query) return locations;
+    return locations.filter((location) =>
+      location.address.toLocaleLowerCase("fi-FI").includes(query),
+    );
+  }, [locations, search]);
   const sortOptions: [SortKey, string][] =
     kind === "recurring"
       ? [
@@ -80,11 +92,24 @@ export default function LocationList({
             {title}
           </h2>
         </div>
-        <span
-          className={`mb-px rounded-[20px] border px-2.25 py-1.25 text-[12px] ${kind === "one-time" ? "border-[#eee1bc] bg-[#fdf8e8] text-[#78602b]" : "border-[#dce4f1] bg-[#f1f4fb] text-[#53617a]"}`}
-        >
-          {locations.length} kohdetta
-        </span>
+        <div className="mb-px flex flex-col items-end gap-1 text-[10px]">
+          <div className="flex items-center gap-1.5">
+            <span className="text-[#596780]">Yhteensä:</span>
+            <span
+              className={`rounded-[20px] border px-2 py-0.75 ${kind === "one-time" ? "border-[#eee1bc] bg-[#fdf8e8] text-[#78602b]" : "border-[#dce4f1] bg-[#f1f4fb] text-[#53617a]"}`}
+            >
+              {totalCount}
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="text-[#596780]">Suunnittelematta:</span>
+            <span
+              className={`rounded-[20px] border px-2 py-0.75 font-semibold ${kind === "one-time" ? "border-[#eee1bc] bg-[#fbf2d9] text-[#78602b]" : "border-[#dce4f1] bg-[#edf2fa] text-[#31476f]"}`}
+            >
+              {unplannedCount}
+            </span>
+          </div>
+        </div>
       </div>
       <div className="mb-2.25 flex flex-wrap items-center gap-1.25 text-[12px] text-[#9aa3b3]">
         <span>Järjestä:</span>
@@ -96,13 +121,44 @@ export default function LocationList({
             onClick={() => (sort === id ? onDirection(id) : onSort(id))}
           >
             {label}
-            <span
-              className={`ml-2 text-[13px] ${sort === id ? "text-[#1d3974]" : "text-[#53627e]"}`}
-            >
-              {direction[id] ? "↓" : "↑"}
-            </span>
+            {sort === id && (
+              <span className="ml-2 text-[13px] text-[#1d3974]">{direction[id] ? "↓" : "↑"}</span>
+            )}
           </button>
         ))}
+      </div>
+      <div className="relative mb-2.5">
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#7b879b]"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        >
+          <circle cx="10.8" cy="10.8" r="6.3" />
+          <path d="m15.5 15.5 4.2 4.2" />
+        </svg>
+        <input
+          className="w-full rounded-[5px] border border-[#dfe5ee] bg-white py-2 pl-9 pr-9 text-[12px] text-[#34445f] outline-none placeholder:text-[#98a2b3] focus:border-[#9aaecb] focus:ring-2 focus:ring-[#eaf0fa]"
+          type="text"
+          role="searchbox"
+          value={search}
+          placeholder="Suodata osoitteen perusteella"
+          aria-label={`Suodata ${title.toLocaleLowerCase("fi-FI")} osoitteen perusteella`}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+        {search.length > 0 && (
+          <button
+            className="absolute top-1/2 right-2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded text-[18px] leading-none text-[#68758a] hover:bg-[#f1f4f8] hover:text-[#263957] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#456ba8]"
+            type="button"
+            aria-label="Tyhjennä haku"
+            onClick={() => setSearch("")}
+          >
+            ×
+          </button>
+        )}
       </div>
       <label className="mb-2.5 flex items-center justify-between gap-2 rounded-[5px] border border-[#e3e8f0] bg-[#fafbfd] px-2.25 py-1.75 text-[10px] leading-[1.35] text-[#40506b] max-[720px]:items-start max-[720px]:flex-col">
         <span>
@@ -120,7 +176,7 @@ export default function LocationList({
         </span>
       </label>
       <div className="grid grid-cols-1 gap-1.75" ref={locationListRef}>
-        {locations.slice(0, visibleCount).map((location) => (
+        {matchingLocations.slice(0, visibleCount).map((location) => (
           <LocationCard
             key={location.id}
             location={location}
@@ -131,29 +187,53 @@ export default function LocationList({
           />
         ))}
       </div>
-      {locations.length === 0 && (
+      {matchingLocations.length === 0 && (
         <div className="rounded-md border border-dashed border-[#ccd6e4] bg-[#fafbfd] px-2.5 py-4.5 text-center text-[11px] text-[#455570]">
-          {showScheduled
-            ? "Ei näytettäviä kohteita."
-            : "Kaikki kohteet on aikataulutettu tälle viikolle."}
+          {search.trim()
+            ? "Hakuehdoilla ei löytynyt kohteita."
+            : showScheduled
+              ? "Ei näytettäviä kohteita."
+              : "Kaikki kohteet on aikataulutettu tälle viikolle."}
         </div>
       )}
-      {visibleCount > 5 && locations.length > 5 && (
+      {visibleCount > 5 && matchingLocations.length > 5 && (
         <button
           className="mt-2 block w-full rounded-[5px] border border-[#d9e1ed] bg-white px-2.25 py-1.5 text-[10px] font-bold text-[#354968] hover:bg-[#fafbfd] disabled:cursor-not-allowed disabled:opacity-50"
           disabled={disabled}
           onClick={collapseByFive}
         >
-          Näytä vähemmän (5)
+          <span className="inline-flex items-center justify-center gap-1">
+            <svg aria-hidden="true" className="h-3 w-3 shrink-0" viewBox="0 0 12 12" fill="none">
+              <path
+                d="m3 7.5 3-3 3 3"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span>Näytä vähemmän (5)</span>
+          </span>
         </button>
       )}
-      {visibleCount < locations.length && (
+      {visibleCount < matchingLocations.length && (
         <button
           className="mt-1.25 block w-full rounded-[5px] border border-[#d9e1ed] bg-[#fafbfd] px-2.25 py-1.5 text-[10px] font-bold text-[#354968] hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
           disabled={disabled}
           onClick={onShowMore}
         >
-          Näytä lisää (5)
+          <span className="inline-flex items-center justify-center gap-1">
+            <svg aria-hidden="true" className="h-3 w-3 shrink-0" viewBox="0 0 12 12" fill="none">
+              <path
+                d="m3 4.5 3 3 3-3"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span>Näytä lisää (5)</span>
+          </span>
         </button>
       )}
     </section>

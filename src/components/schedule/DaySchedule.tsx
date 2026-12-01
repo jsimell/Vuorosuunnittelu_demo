@@ -148,7 +148,7 @@ export default function DaySchedule({
             ))}
         </div>
       )}
-      <div className="overflow-x-auto" ref={scrollBoxRef}>
+      <div className="min-w-0 overflow-x-auto" ref={scrollBoxRef}>
         <div className="min-w-200 max-[720px]:min-w-185">
           <div className="grid h-4 grid-cols-[174px_1fr] max-[720px]:grid-cols-[145px_1fr]">
             <div />
@@ -161,7 +161,7 @@ export default function DaySchedule({
               </span>
             </div>
           </div>
-          <div className="relative rounded-lg border border-[#e8ecf2] bg-white">
+          <div className="relative overflow-hidden rounded-lg border border-[#e8ecf2] bg-white">
             <div className="grid grid-cols-[174px_1fr] max-[720px]:grid-cols-[145px_1fr]">
               <div className="flex h-9.75 items-center border-r border-b border-[#e9edf3] bg-[#e9edf6] pl-3.25 text-[11px] font-bold text-[#5a6780]">
                 Työntekijä
@@ -192,7 +192,10 @@ export default function DaySchedule({
                     (item) => item.employeeId === employee.id,
                   );
                   const isPreviewEmployee =
-                    isAssigning && employeeIsAvailable && previewEmployeeId === employee.id && assignmentLocation;
+                    isAssigning &&
+                    employeeIsAvailable &&
+                    previewEmployeeId === employee.id &&
+                    assignmentLocation;
                   const displayedJobs = layoutFor(
                     employee.id,
                     isPreviewEmployee && assignmentLocationId

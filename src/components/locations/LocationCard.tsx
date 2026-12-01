@@ -2,12 +2,18 @@ import type { CleaningHistoryEntry, Location } from "../../mock-data/types";
 import { employees } from "../../mock-data/employees";
 import { formatDuration } from "../../utils/formatDuration";
 
+function finnishDateLabel(date: string): string {
+  const label = new Intl.DateTimeFormat("fi-FI", {
+    weekday: "short",
+    day: "numeric",
+    month: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${date}T00:00:00Z`));
+  return label.charAt(0).toLocaleUpperCase("fi-FI") + label.slice(1);
+}
+
 function plannedLabel(date: string | undefined): string {
-  return date
-    ? new Intl.DateTimeFormat("fi-FI", { day: "numeric", month: "numeric" }).format(
-        new Date(`${date}T00:00:00`),
-      )
-    : "Ei suunniteltu";
+  return date ? finnishDateLabel(date) : "Ei suunniteltu";
 }
 
 interface LocationCardProps {
@@ -75,9 +81,7 @@ export default function LocationCard({
               >
                 <span className="overflow-hidden text-ellipsis whitespace-nowrap">{cleaner}</span>
                 <time className="whitespace-nowrap text-[9px] text-[#53617a]">
-                  {new Intl.DateTimeFormat("fi-FI", { day: "numeric", month: "numeric" }).format(
-                    new Date(`${visit.date}T00:00:00`),
-                  )}
+                  {finnishDateLabel(visit.date)}
                 </time>
               </div>
             );
@@ -89,7 +93,7 @@ export default function LocationCard({
       >
         <div className="flex flex-col gap-0.75 transition-[visibility] duration-100 group-hover/row:invisible group-focus-within/row:invisible">
           <small className="text-[9px] leading-[1.2] text-[#53617a] max-[720px]:text-[8px] max-[440px]:text-[8px]">
-            {location.kind === "recurring" ? "Seuraava siivous" : "Suunniteltu siivous"}
+            {"Suunniteltu siivous"}
           </small>
           <strong className="text-[11px] leading-[1.3] font-bold text-[#34445f] max-[720px]:text-[10px]">
             {plannedLabel(scheduledDate)}

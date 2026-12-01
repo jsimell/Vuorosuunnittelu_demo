@@ -100,7 +100,7 @@ export default function EmployeeScheduleRow({
                     </span>
                   </span>
                   <button
-                    className="absolute left-[calc(100%+5px)] top-1 z-3 whitespace-nowrap rounded border border-[#24477e] bg-[#24477e] px-2 py-1.25 text-[9px] font-bold text-white shadow-[0_2px_6px_#14295b25] hover:bg-[#183562]"
+                    className={`absolute left-[calc(100%+5px)] top-1 z-3 whitespace-nowrap rounded px-2 py-1.25 text-[9px] font-bold text-white shadow-[0_2px_6px_#14295b25] ${position.location.kind === "one-time" ? "border border-[#806527] bg-[#806527] hover:bg-[#6e5521]" : "border border-[#24477e] bg-[#24477e] hover:bg-[#183562]"}`}
                     onClick={() => onConfirmAssignment(employee.id)}
                   >
                     Lisää
@@ -131,7 +131,7 @@ export default function EmployeeScheduleRow({
                   </span>
                   {!isAssigning && (
                     <button
-                      className="absolute right-1.5 top-1 pb-1 pl-1 z-2 border-0 bg-[#eaf0fa] text-[12px] leading-none text-[#52688e] opacity-0 group-hover/job:opacity-100 focus:opacity-100"
+                      className={`absolute right-1.5 top-1 z-2 border-0 pb-1 pl-1 text-[12px] leading-none opacity-0 group-hover/job:opacity-100 focus:opacity-100 ${position.location.kind === "one-time" ? "bg-[#fbf2d9] text-[#735c2a]" : "bg-[#eaf0fa] text-[#52688e]"}`}
                       aria-label={`Poista ${position.location.address}`}
                       onClick={() => onRemoveJob(position.location.id)}
                     >

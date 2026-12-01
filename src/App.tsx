@@ -243,6 +243,10 @@ function App() {
               kicker="TOISTUVAT TYÖT"
               kind="recurring"
               locations={recurringLocations}
+              totalCount={recurring.length}
+              unplannedCount={
+                recurring.filter((location) => !locationsPlacedThisWeek.has(location.id)).length
+              }
               scheduledDateByLocation={scheduledDateByLocation}
               locationsPlacedThisWeek={locationsPlacedThisWeek}
               visibleCount={visibleRecurring}
@@ -254,7 +258,10 @@ function App() {
               onShowScheduledChange={setShowScheduledRecurring}
               sort={sorts.recurring}
               direction={direction}
-              onSort={(sort) => setSorts((current) => ({ ...current, recurring: sort }))}
+              onSort={(sort) => {
+                setSorts((current) => ({ ...current, recurring: sort }));
+                setDirection((current) => ({ ...current, [sort]: true }));
+              }}
               onDirection={(sort) =>
                 setDirection((current) => ({ ...current, [sort]: !current[sort] }))
               }
@@ -266,6 +273,10 @@ function App() {
               kicker="VIIKON LISÄTYÖT"
               kind="one-time"
               locations={oneTimeLocations}
+              totalCount={oneTime.length}
+              unplannedCount={
+                oneTime.filter((location) => !locationsPlacedThisWeek.has(location.id)).length
+              }
               scheduledDateByLocation={scheduledDateByLocation}
               locationsPlacedThisWeek={locationsPlacedThisWeek}
               visibleCount={visibleOneTime}
@@ -277,7 +288,10 @@ function App() {
               onShowScheduledChange={setShowScheduledOneTime}
               sort={sorts["one-time"]}
               direction={direction}
-              onSort={(sort) => setSorts((current) => ({ ...current, "one-time": sort }))}
+              onSort={(sort) => {
+                setSorts((current) => ({ ...current, "one-time": sort }));
+                setDirection((current) => ({ ...current, [sort]: true }));
+              }}
               onDirection={(sort) =>
                 setDirection((current) => ({ ...current, [sort]: !current[sort] }))
               }
