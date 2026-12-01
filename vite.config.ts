@@ -4,6 +4,6 @@ import { defineConfig } from "vite";
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: "/Vuorosuunnittelu-demo/",
+  base: "/Vuorosuunnittelu_demo/",
   plugins: [react(), tailwindcss()],
 });
