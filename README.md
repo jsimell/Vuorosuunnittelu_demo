@@ -1,7 +1,9 @@
-# Kotova Oy: Software Developer Trainee rekrytointitehtävä: Työvuorojen suunnittelutyökalu -demo
+# Työvuorojen suunnittelutyökalu -demo
 
-Selaimessa toimiva siivousvuorojen suunnittelutyökalu. Demolla ei ole backendiä, joten suunnitelma tallennetaan selaimen localStorageen.
+**Kotova Oy: Software Developer Trainee rekrytointitehtävä**
 
-Käynnistä demo paikallisesti asentamalla riippuvuudet komennolla `npm install` ja käynnistämällä kehityspalvelin komennolla `npm run dev`.
+**Teknologiat:** React, TypeScript, Vite
 
-**Käytetyt teknologiat:** React, TypeScript, Vite
+Selaimessa toimiva siivousvuorojen suunnittelutyökalu. Demolla ei ole backendiä, joten applikaation tila tallentuu selaimen localStorageen. Demo on kokeiltavissa osoitteessa https://jsimell.github.io/Vuorosuunnittelu-demo/ 
+
+Vaihtoehtoisesti voit myös käynnistää demon paikallisesti komennolla `npm run dev`, ladattuasi ensin koodin ja asennettuasi riippuvuudet komennolla `npm install`.
