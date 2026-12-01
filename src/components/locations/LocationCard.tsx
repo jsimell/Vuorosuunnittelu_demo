@@ -105,7 +105,7 @@ export default function LocationCard({
             disabled={alreadyScheduled}
             onClick={onAdd}
           >
-            {alreadyScheduled ? "Jo aikataulutettu" : "Lisää suunnitelmaan"}
+            {alreadyScheduled ? "Suunniteltu jo" : "Lisää suunnitelmaan"}
           </button>
         )}
       </div>

@@ -59,15 +59,21 @@ export default function LocationList({
   const sortOptions: [SortKey, string][] =
     kind === "recurring"
       ? [
-          ["age", "Viimeisestä siivouksesta"],
           ["duration", "Siivouksen kesto"],
+          ["age", "Viimeisestä siivouksesta"],
           ["address", "Osoite (A-Ö)"],
         ]
       : [
-          ["orderDate", "Tilauspäivä"],
           ["duration", "Siivouksen kesto"],
+          ["orderDate", "Tilauspäivä"],
           ["address", "Osoite (A-Ö)"],
         ];
+  const countPillColors =
+    kind === "one-time"
+      ? "border-[#eee1bc] bg-[#fbf2d9] text-[#78602b]"
+      : "border-[#dce4f1] bg-[#edf2fa] text-[#31476f]";
+  const totalCountPillClass = `inline-flex min-w-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full border-2 px-2 py-1 text-center text-[11px] font-bold ${countPillColors}`;
+  const unplannedCountPillClass = `inline-flex min-w-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-2 py-1.25 text-center text-[11px] font-medium ${countPillColors}`;
   const collapseByFive = () => {
     const list = locationListRef.current;
     const rows = list ? Array.from(list.querySelectorAll<HTMLElement>("article")).slice(0, 5) : [];
@@ -94,20 +100,12 @@ export default function LocationList({
         </div>
         <div className="mb-px flex flex-col items-end gap-1 text-[10px]">
           <div className="flex items-center gap-1.5">
-            <span className="text-[#596780]">Yhteensä:</span>
-            <span
-              className={`rounded-[20px] border px-2 py-0.75 ${kind === "one-time" ? "border-[#eee1bc] bg-[#fdf8e8] text-[#78602b]" : "border-[#dce4f1] bg-[#f1f4fb] text-[#53617a]"}`}
-            >
-              {totalCount}
-            </span>
+            <span className="font-bold text-[#596780]">Kohteita yhteensä:</span>
+            <span className={totalCountPillClass}>{totalCount}</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="text-[#596780]">Suunnittelematta:</span>
-            <span
-              className={`rounded-[20px] border px-2 py-0.75 font-semibold ${kind === "one-time" ? "border-[#eee1bc] bg-[#fbf2d9] text-[#78602b]" : "border-[#dce4f1] bg-[#edf2fa] text-[#31476f]"}`}
-            >
-              {unplannedCount}
-            </span>
+            <span className={unplannedCountPillClass}>{unplannedCount}</span>
           </div>
         </div>
       </div>

@@ -31,7 +31,7 @@ function App() {
   const [plan, setPlan] = useState<Plan>(storedPlan);
   const [availableEmployeeIds, setAvailableEmployeeIds] = useState<Set<string> | null>(null);
   const [sorts, setSorts] = useState<Record<"recurring" | "one-time", SortKey>>({
-    recurring: "age",
+    recurring: "duration",
     "one-time": "duration",
   });
   const [direction, setDirection] = useState<Record<SortKey, boolean>>({
