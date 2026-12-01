@@ -6,8 +6,6 @@ export interface Employee {
   id: string;
   name: string;
   employmentCategory: EmploymentCategory;
-  /** Weekly contracted hours for permanent staff; typical weekly hours for gig workers. */
-  weeklyHours: number;
   wage: number;
   isInTraining: boolean;
   startingLocationId: string;

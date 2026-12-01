@@ -1,31 +1,257 @@
 import type { Employee } from "./types";
 
-/** Thirty fictional team members split evenly across the three employment categories. */
-const names = [
-  "Aino Laaksonen", "Mikael Virtanen", "Sofia Niemi", "Elias Korhonen", "Emilia Heikkinen",
-  "Leo Mäkinen", "Olivia Hämäläinen", "Onni Laine", "Ella Koskinen", "Eetu Järvinen",
-  "Venla Lehtonen", "Noah Saarinen", "Aada Salminen", "Oliver Lindholm", "Iida Rantanen",
-  "Matias Kallio", "Helmi Karjalainen", "Aaro Jokinen", "Siiri Lehto", "Daniel Ahonen",
-  "Lumi Niskanen", "Joel Turunen", "Eevi Seppälä", "Anton Niemelä", "Mila Kinnunen",
-  "Rasmus Miettinen", "Sanni Mäkelä", "Arttu Peltonen", "Linnea Aaltonen", "Joonas Hiltunen",
-  "Noora Vainio", "Samuel Salonen", "Anniina Tuomi", "Oskari Vuori", "Kerttu Halla",
-  "Benjamin Korpela", "Alina Räsänen", "Vilho Peltola", "Sara Leppänen", "Isak Toivonen",
+/** Fictional employee records used by the local demo. Edit these entries directly to adjust the team. */
+export const employees: Employee[] = [
+  {
+    id: "e01",
+    name: "Aino Laaksonen",
+    employmentCategory: "full-time",
+    wage: 16.3,
+    isInTraining: false,
+    startingLocationId: "home-helsinki-kallio",
+  },
+  {
+    id: "e02",
+    name: "Mikael Virtanen",
+    employmentCategory: "full-time",
+    wage: 16.18,
+    isInTraining: false,
+    startingLocationId: "home-espoo-leppavaara",
+  },
+  {
+    id: "e03",
+    name: "Sofia Niemi",
+    employmentCategory: "full-time",
+    wage: 16.12,
+    isInTraining: false,
+    startingLocationId: "home-espoo-matinkyla",
+  },
+  {
+    id: "e04",
+    name: "Elias Korhonen",
+    employmentCategory: "full-time",
+    wage: 16.05,
+    isInTraining: false,
+    startingLocationId: "home-helsinki-pasila",
+  },
+  {
+    id: "e05",
+    name: "Emilia Heikkinen",
+    employmentCategory: "full-time",
+    wage: 16.0,
+    isInTraining: false,
+    startingLocationId: "home-vantaa-tikkurila",
+  },
+  {
+    id: "e06",
+    name: "Leo Mäkinen",
+    employmentCategory: "full-time",
+    wage: 15.98,
+    isInTraining: false,
+    startingLocationId: "home-helsinki-kallio",
+  },
+  {
+    id: "e07",
+    name: "Olivia Hämäläinen",
+    employmentCategory: "full-time",
+    wage: 15.94,
+    isInTraining: false,
+    startingLocationId: "home-espoo-leppavaara",
+  },
+  {
+    id: "e08",
+    name: "Onni Laine",
+    employmentCategory: "full-time",
+    wage: 15.91,
+    isInTraining: false,
+    startingLocationId: "home-espoo-matinkyla",
+  },
+  {
+    id: "e09",
+    name: "Ella Koskinen",
+    employmentCategory: "full-time",
+    wage: 15.88,
+    isInTraining: false,
+    startingLocationId: "home-helsinki-pasila",
+  },
+  {
+    id: "e10",
+    name: "Eetu Järvinen",
+    employmentCategory: "full-time",
+    wage: 15.84,
+    isInTraining: false,
+    startingLocationId: "home-vantaa-tikkurila",
+  },
+  {
+    id: "e11",
+    name: "Venla Lehtonen",
+    employmentCategory: "part-time",
+    wage: 15.92,
+    isInTraining: false,
+    startingLocationId: "home-helsinki-kallio",
+  },
+  {
+    id: "e12",
+    name: "Noah Saarinen",
+    employmentCategory: "part-time",
+    wage: 15.85,
+    isInTraining: false,
+    startingLocationId: "home-helsinki-pasila",
+  },
+  {
+    id: "e13",
+    name: "Aada Salminen",
+    employmentCategory: "part-time",
+    wage: 15.78,
+    isInTraining: false,
+    startingLocationId: "home-vantaa-tikkurila",
+  },
+  {
+    id: "e14",
+    name: "Oliver Lindholm",
+    employmentCategory: "part-time",
+    wage: 15.72,
+    isInTraining: false,
+    startingLocationId: "home-vantaa-myrmaki",
+  },
+  {
+    id: "e15",
+    name: "Iida Rantanen",
+    employmentCategory: "part-time",
+    wage: 15.66,
+    isInTraining: false,
+    startingLocationId: "home-espoo-tapiola",
+  },
+  {
+    id: "e16",
+    name: "Matias Kallio",
+    employmentCategory: "part-time",
+    wage: 15.6,
+    isInTraining: false,
+    startingLocationId: "home-helsinki-kallio",
+  },
+  {
+    id: "e17",
+    name: "Helmi Karjalainen",
+    employmentCategory: "part-time",
+    wage: 15.55,
+    isInTraining: false,
+    startingLocationId: "home-espoo-leppavaara",
+  },
+  {
+    id: "e18",
+    name: "Aaro Jokinen",
+    employmentCategory: "part-time",
+    wage: 15.5,
+    isInTraining: false,
+    startingLocationId: "home-espoo-matinkyla",
+  },
+  {
+    id: "e19",
+    name: "Siiri Lehto",
+    employmentCategory: "part-time",
+    wage: 12.5,
+    isInTraining: true,
+    startingLocationId: "home-helsinki-pasila",
+  },
+  {
+    id: "e20",
+    name: "Daniel Ahonen",
+    employmentCategory: "part-time",
+    wage: 12.5,
+    isInTraining: true,
+    startingLocationId: "home-vantaa-tikkurila",
+  },
+  {
+    id: "e21",
+    name: "Lumi Niskanen",
+    employmentCategory: "gig-worker",
+    wage: 16.0,
+    isInTraining: false,
+    startingLocationId: "home-helsinki-kallio",
+  },
+  {
+    id: "e22",
+    name: "Joel Turunen",
+    employmentCategory: "gig-worker",
+    wage: 15.96,
+    isInTraining: false,
+    startingLocationId: "home-vantaa-myrmaki",
+  },
+  {
+    id: "e23",
+    name: "Eevi Seppälä",
+    employmentCategory: "gig-worker",
+    wage: 15.91,
+    isInTraining: false,
+    startingLocationId: "home-espoo-tapiola",
+  },
+  {
+    id: "e24",
+    name: "Anton Niemelä",
+    employmentCategory: "gig-worker",
+    wage: 15.87,
+    isInTraining: false,
+    startingLocationId: "home-helsinki-kontula",
+  },
+  {
+    id: "e25",
+    name: "Mila Kinnunen",
+    employmentCategory: "gig-worker",
+    wage: 15.82,
+    isInTraining: false,
+    startingLocationId: "home-helsinki-kallio",
+  },
+  {
+    id: "e26",
+    name: "Rasmus Miettinen",
+    employmentCategory: "gig-worker",
+    wage: 15.78,
+    isInTraining: false,
+    startingLocationId: "home-helsinki-kallio",
+  },
+  {
+    id: "e27",
+    name: "Sanni Mäkelä",
+    employmentCategory: "gig-worker",
+    wage: 12.5,
+    isInTraining: true,
+    startingLocationId: "home-espoo-matinkyla",
+  },
+  {
+    id: "e28",
+    name: "Arttu Peltonen",
+    employmentCategory: "gig-worker",
+    wage: 15.58,
+    isInTraining: false,
+    startingLocationId: "home-helsinki-pasila",
+  },
+  {
+    id: "e29",
+    name: "Linnea Aaltonen",
+    employmentCategory: "gig-worker",
+    wage: 15.43,
+    isInTraining: false,
+    startingLocationId: "home-vantaa-tikkurila",
+  },
+  {
+    id: "e30",
+    name: "Joonas Hiltunen",
+    employmentCategory: "gig-worker",
+    wage: 12.5,
+    isInTraining: true,
+    startingLocationId: "home-vantaa-myrmaki",
+  },
 ];
-const homes = ["home-helsinki-kallio", "home-helsinki-pasila", "home-espoo-leppavaara", "home-espoo-tapiola", "home-vantaa-tikkurila", "home-helsinki-kontula", "home-espoo-matinkyla", "home-vantaa-myrmaki"];
-
-// Permanent full-time staff tend toward the upper end of Kotova's post-training range.
-const fullTimeWages = [16.30, 16.18, 16.12, 16.05, 16.00, 15.98, 15.94, 15.91, 15.88, 15.84, 15.80, 15.76, 15.70, 15.62];
-const partTimeWages = [15.92, 15.85, 15.78, 15.72, 15.66, 15.60, 15.55, 15.50, 15.46, 15.42, 15.38, 15.34, 15.30, 15.26, 15.21, 12.50];
-const gigWages = [16.00, 15.96, 15.91, 15.87, 15.82, 15.78, 15.69, 15.58, 15.43, 15.25];
-
-export const employees: Employee[] = names.slice(0, 30).map((name, i) => {
-  const employmentCategory = i < 10 ? "full-time" : i < 20 ? "part-time" : "gig-worker";
-  const groupIndex = employmentCategory === "full-time" ? i : employmentCategory === "part-time" ? i - 10 : i - 20;
-  const isInTraining = employmentCategory === "part-time" && groupIndex === 9;
-  const wage = employmentCategory === "full-time" ? fullTimeWages[groupIndex] : employmentCategory === "part-time" ? partTimeWages[groupIndex] : gigWages[groupIndex];
-  const weeklyHours = employmentCategory === "full-time" ? [37.5, 38, 40, 36, 39, 37, 40, 35, 38, 36, 39, 40, 34, 37][groupIndex] : employmentCategory === "part-time" ? [24, 20, 28, 16, 25, 18, 30, 22, 14, 26, 19, 23, 12, 27, 17, 20][groupIndex] : [12, 18, 10, 24, 16, 20, 14, 22, 11, 17][groupIndex];
-  return { id: `e${String(i + 1).padStart(2, "0")}`, name, employmentCategory, weeklyHours, wage, isInTraining, startingLocationId: homes[(i * 3 + Math.floor(i / 5)) % homes.length] };
-});
 
 /** Fictional employee home/start nodes used by the deterministic local travel model. */
-export const employeeStartingLocations = homes;
+export const employeeStartingLocations = [
+  "home-helsinki-kallio",
+  "home-helsinki-pasila",
+  "home-espoo-leppavaara",
+  "home-espoo-tapiola",
+  "home-vantaa-tikkurila",
+  "home-helsinki-kontula",
+  "home-espoo-matinkyla",
+  "home-vantaa-myrmaki",
+];
