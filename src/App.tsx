@@ -10,12 +10,7 @@ import MainSection from "./components/layout/MainSection";
 import Sidebar from "./components/layout/Sidebar";
 import LocationList, { type SortKey } from "./components/locations/LocationList";
 import DaySchedule from "./components/schedule/DaySchedule";
-import type {
-  Assignment,
-  EmployeeGroup,
-  Plan,
-  PositionedJob,
-} from "./components/schedule/types";
+import type { Assignment, EmployeeGroup, Plan, PositionedJob } from "./components/schedule/types";
 import { addDays, dateStamp, dayKey, demoWeek } from "./utils/date";
 
 const STORE = "vuorosuunnittelu-demo-plan-v1";
@@ -48,6 +43,7 @@ function App() {
   const [notice, setNotice] = useState("");
   const [assignmentLocationId, setAssignmentLocationId] = useState<string | null>(null);
   const [previewEmployeeId, setPreviewEmployeeId] = useState<string | null>(null);
+  const [dragPreview, setDragPreview] = useState<Assignment[] | null>(null);
   const [visibleRecurring, setVisibleRecurring] = useState(5);
   const [visibleOneTime, setVisibleOneTime] = useState(5);
   const [showScheduledRecurring, setShowScheduledRecurring] = useState(false);
@@ -129,6 +125,7 @@ function App() {
   };
   const confirmAssignment = (employeeId: string) => {
     if (!assignmentLocation || !assignmentLocationId) return;
+    if (availableEmployeeIds && !availableEmployeeIds.has(employeeId)) return;
     // The selected job enters the existing sequence only after explicit confirmation.
     save({ ...plan, [key]: [...assignments, { locationId: assignmentLocationId, employeeId }] });
     setAssignmentLocationId(null);
@@ -140,6 +137,9 @@ function App() {
         item.locationId === locationId ? { ...item, employeeId } : item,
       ),
     });
+  };
+  const commitReorder = (next: Assignment[]) => {
+    save({ ...plan, [key]: next });
   };
   const removeJob = (locationId: string) =>
     save({ ...plan, [key]: assignments.filter((item) => item.locationId !== locationId) });
@@ -287,6 +287,7 @@ function App() {
             />
           </div>
           <DaySchedule
+            key={key}
             scheduleRef={scheduleRef}
             isAssigning={isAssigning}
             assignmentLocation={assignmentLocation}
@@ -294,6 +295,9 @@ function App() {
             onCancelAssignment={() => setAssignmentLocationId(null)}
             onConfirmAssignment={confirmAssignment}
             assignments={assignments}
+            dragPreview={dragPreview}
+            onDragPreview={setDragPreview}
+            onCommitReorder={commitReorder}
             locationsById={locationsById}
             onAssignExisting={assignExisting}
             onRemoveJob={removeJob}

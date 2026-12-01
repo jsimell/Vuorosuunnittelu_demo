@@ -1,6 +1,7 @@
 import type { Employee } from "../../mock-data/types";
 import { formatDuration } from "../../utils/formatDuration";
 import type { PositionedJob } from "./types";
+import type { PointerEvent, KeyboardEvent, RefCallback } from "react";
 
 interface EmployeeScheduleRowProps {
   employee: Employee;
@@ -11,6 +12,11 @@ interface EmployeeScheduleRowProps {
   onPreview: (employeeId: string) => void;
   onConfirmAssignment: (employeeId: string) => void;
   onRemoveJob: (locationId: string) => void;
+  onTaskPointerDown: (event: PointerEvent<HTMLElement>, position: PositionedJob) => void;
+  onTaskKeyDown: (event: KeyboardEvent<HTMLElement>, position: PositionedJob) => void;
+  dropTarget: number | null;
+  timelineRef: RefCallback<HTMLDivElement>;
+  available: boolean;
 }
 
 export default function EmployeeScheduleRow({
@@ -22,6 +28,11 @@ export default function EmployeeScheduleRow({
   onPreview,
   onConfirmAssignment,
   onRemoveJob,
+  onTaskPointerDown,
+  onTaskKeyDown,
+  dropTarget,
+  timelineRef,
+  available,
 }: EmployeeScheduleRowProps) {
   return (
     <div className="contents">
@@ -40,9 +51,12 @@ export default function EmployeeScheduleRow({
         <span>{employee.name}</span>
       </div>
       <div
-        className={`relative h-14.5 border-b border-[#e7ebf1] ${employeeIsAvailable ? "bg-white" : "bg-[#f8f9fb]"} bg-[repeating-linear-gradient(90deg,transparent_0,transparent_calc(9.0909%-1px),#e9edf3_calc(9.0909%-1px),#e9edf3_9.0909%)] ${isAssigning ? "cursor-crosshair" : ""}`}
+        className={`relative h-14.5 border-b border-[#e7ebf1] ${employeeIsAvailable ? "bg-white" : "bg-[#f8f9fb]"} bg-[repeating-linear-gradient(90deg,transparent_0,transparent_calc(9.0909%-1px),#e9edf3_calc(9.0909%-1px),#e9edf3_9.0909%)] ${dropTarget !== null ? "shadow-[inset_0_0_0_2px_#8ba4cc]" : ""} ${isAssigning ? "cursor-crosshair" : ""}`}
         onMouseEnter={() => isAssigning && onPreview(employee.id)}
         onFocus={() => isAssigning && onPreview(employee.id)}
+        ref={timelineRef}
+        data-timeline-employee={employee.id}
+        data-available={available}
       >
         <i
           className="pointer-events-none absolute bottom-0 top-0 border-l-2 border-dotted border-[#c4cedd]"
@@ -58,9 +72,7 @@ export default function EmployeeScheduleRow({
           const cleaningLeft = ((position.cleaningStart - 420) / 660) * 100;
           const width = Math.max((position.location.duration / 660) * 100, 7);
           return (
-            <span
-              key={`${position.assignment.locationId}-${preview ? "preview" : "confirmed"}`}
-            >
+            <span key={`${position.assignment.locationId}-${preview ? "preview" : "confirmed"}`}>
               <i
                 className={`absolute top-5 h-4.25 min-w-0.75 rounded-sm border border-[#e1e5ec] bg-[repeating-linear-gradient(135deg,#fff,#fff_3px,#d8dfeb_3px,#d8dfeb_5px)] ${preview ? "z-2 border-[#7188ac] bg-[repeating-linear-gradient(135deg,#edf3fc,#edf3fc_3px,#7892bb_3px,#7892bb_5px)]" : ""}`}
                 style={{
@@ -98,9 +110,14 @@ export default function EmployeeScheduleRow({
                 <span
                   className="group/job absolute top-3 h-8.5 min-w-0"
                   style={{ left: `${cleaningLeft}%`, width: `${width}%` }}
+                  onPointerDown={(event) => onTaskPointerDown(event, position)}
                 >
                   <span
-                    className={`relative z-1 flex h-8.5 min-w-13 flex-col justify-center gap-0.5 overflow-hidden rounded border border-[#cad7ec] bg-[#eaf0fa] pl-1.5 pr-4.25 text-left leading-tight text-[#233b6c] ${position.location.kind === "one-time" ? "border-[#e7d596] bg-[#fbf2d9] text-[#674f1d]" : ""}`}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`${position.location.address}, ${formatDuration(position.location.duration)}. Käytä nuolinäppäimiä siirtämiseen.`}
+                    onKeyDown={(event) => onTaskKeyDown(event, position)}
+                    className={`relative z-1 flex h-8.5 min-w-13 touch-pan-y cursor-grab flex-col justify-center gap-0.5 overflow-hidden rounded border border-[#cad7ec] bg-[#eaf0fa] pl-1.5 pr-4.25 text-left leading-tight text-[#233b6c] active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#456ba8] ${position.location.kind === "one-time" ? "border-[#e7d596] bg-[#fbf2d9] text-[#674f1d]" : ""}`}
                     title={`${position.location.address} · ${position.location.duration} min`}
                   >
                     <b className="overflow-hidden text-ellipsis whitespace-nowrap text-[10px] leading-tight">
@@ -114,11 +131,11 @@ export default function EmployeeScheduleRow({
                   </span>
                   {!isAssigning && (
                     <button
-                      className="absolute right-0.75 top-0.75 z-2 border-0 bg-[#eaf0fa] text-[12px] leading-none text-[#52688e] opacity-0 group-hover/job:opacity-100 focus:opacity-100"
+                      className="absolute right-1.5 top-1 pb-1 pl-1 z-2 border-0 bg-[#eaf0fa] text-[12px] leading-none text-[#52688e] opacity-0 group-hover/job:opacity-100 focus:opacity-100"
                       aria-label={`Poista ${position.location.address}`}
                       onClick={() => onRemoveJob(position.location.id)}
                     >
-                      ×
+                      ✕
                     </button>
                   )}
                 </span>
@@ -126,6 +143,26 @@ export default function EmployeeScheduleRow({
             </span>
           );
         })}
+        {dropTarget !== null &&
+          (() => {
+            const next = displayedJobs[dropTarget];
+            const left = next
+              ? ((next.cleaningStart - 420) / 660) * 100
+              : displayedJobs.length
+                ? ((displayedJobs.at(-1)!.cleaningStart +
+                    displayedJobs.at(-1)!.location.duration -
+                    420) /
+                    660) *
+                  100
+                : 0;
+            return (
+              <i
+                aria-hidden="true"
+                className="pointer-events-none absolute top-2.5 bottom-2.5 z-4 w-0.75 rounded-full bg-[#315b9b] shadow-[0_0_0_2px_white]"
+                style={{ left: `${left}%` }}
+              />
+            );
+          })()}
       </div>
     </div>
   );
