@@ -43,7 +43,6 @@ function App() {
   const [notice, setNotice] = useState("");
   const [assignmentLocationId, setAssignmentLocationId] = useState<string | null>(null);
   const [previewEmployeeId, setPreviewEmployeeId] = useState<string | null>(null);
-  const [dragPreview, setDragPreview] = useState<Assignment[] | null>(null);
   const [visibleRecurring, setVisibleRecurring] = useState(5);
   const [visibleOneTime, setVisibleOneTime] = useState(5);
   const [showScheduledRecurring, setShowScheduledRecurring] = useState(false);
@@ -295,8 +294,6 @@ function App() {
             onCancelAssignment={() => setAssignmentLocationId(null)}
             onConfirmAssignment={confirmAssignment}
             assignments={assignments}
-            dragPreview={dragPreview}
-            onDragPreview={setDragPreview}
             onCommitReorder={commitReorder}
             locationsById={locationsById}
             onAssignExisting={assignExisting}
