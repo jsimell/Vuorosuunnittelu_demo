@@ -1,11 +1,18 @@
 import type { Employee } from "../../mock-data/types";
 import { formatDuration } from "../../utils/formatDuration";
-import type { PositionedJob } from "./types";
+import {
+  TIMELINE_DURATION_MINUTES,
+  TIMELINE_START_MINUTE,
+  type PositionedJob,
+} from "./types";
 import type { PointerEvent, KeyboardEvent, RefCallback } from "react";
+import { weeklyWorkHourLimits } from "./workTime";
 
 interface EmployeeScheduleRowProps {
   employee: Employee;
   employeeIsAvailable: boolean;
+  dailyWorkMinutes: number;
+  weeklyWorkMinutes: number;
   isAssigning: boolean;
   isPreviewEmployee: boolean;
   displayedJobs: PositionedJob[];
@@ -22,6 +29,8 @@ interface EmployeeScheduleRowProps {
 export default function EmployeeScheduleRow({
   employee,
   employeeIsAvailable,
+  dailyWorkMinutes,
+  weeklyWorkMinutes,
   isAssigning,
   isPreviewEmployee,
   displayedJobs,
@@ -34,6 +43,15 @@ export default function EmployeeScheduleRow({
   timelineRef,
   available,
 }: EmployeeScheduleRowProps) {
+  const formatWorkHours = (minutes: number) => {
+    const roundedHours = Math.round(minutes / 15) / 4;
+    return `${roundedHours.toLocaleString("fi-FI", { maximumFractionDigits: 2 })} h`;
+  };
+  const weeklyHourLimit = weeklyWorkHourLimits[employee.employmentCategory];
+  const weeklyHoursExceeded = weeklyWorkMinutes > weeklyHourLimit * 60;
+  const weeklyHoursLabel = weeklyHoursExceeded
+    ? `Viikon työtunnit ylittävät sopimuksen tuntirajan (${weeklyHourLimit} h/vko).`
+    : undefined;
   return (
     <div className="contents">
       <div
@@ -51,7 +69,26 @@ export default function EmployeeScheduleRow({
         <span>{employee.name}</span>
       </div>
       <div
-        className={`relative h-14.5 border-b border-[#e7ebf1] ${employeeIsAvailable ? "bg-white" : "bg-[#f5f6f8]"} bg-[repeating-linear-gradient(90deg,transparent_0,transparent_calc(9.0909%-1px),#e9edf3_calc(9.0909%-1px),#e9edf3_9.0909%)] ${dropTarget !== null ? "shadow-[inset_0_0_0_2px_#8ba4cc]" : ""} ${isAssigning ? "cursor-crosshair" : ""}`}
+        className={`flex h-14.5 flex-col justify-center gap-0.75 border-r border-b border-[#e9edf3] px-2 pr-3 text-[9px] text-[#53617a] ${employeeIsAvailable ? "bg-white" : "bg-[#f5f6f8]"}`}
+      >
+        <div className="flex items-center justify-between gap-1 whitespace-nowrap">
+          <span>Päivä:</span>
+          <span className="inline-flex min-w-11 items-center justify-center rounded-full border border-[#dce4f1] bg-[#edf2fa] px-1.25 py-0.5 font-semibold tabular-nums text-[#31476f]">
+            {formatWorkHours(dailyWorkMinutes)}
+          </span>
+        </div>
+        <div className="flex items-center justify-between gap-1 whitespace-nowrap">
+          <span>Viikko:</span>
+          <span
+            className={`inline-flex min-w-11 items-center justify-center rounded-full border px-1.25 py-0.5 font-semibold tabular-nums ${weeklyHoursExceeded ? "border-[#e8bd78] bg-[#fff1d6] text-[#815313]" : "border-[#dce4f1] bg-[#edf2fa] text-[#31476f]"}`}
+            title={weeklyHoursLabel}
+          >
+            {formatWorkHours(weeklyWorkMinutes)}
+          </span>
+        </div>
+      </div>
+      <div
+        className={`relative h-14.5 border-b border-[#e7ebf1] ${employeeIsAvailable ? "bg-white" : "bg-[#f5f6f8]"} bg-[repeating-linear-gradient(90deg,transparent_0,transparent_calc(10%-1px),#e9edf3_calc(10%-1px),#e9edf3_10%)] ${dropTarget !== null ? "shadow-[inset_0_0_0_2px_#8ba4cc]" : ""} ${isAssigning ? "cursor-crosshair" : ""}`}
         onMouseEnter={() => isAssigning && onPreview(employee.id)}
         onFocus={() => isAssigning && onPreview(employee.id)}
         ref={timelineRef}
@@ -60,17 +97,20 @@ export default function EmployeeScheduleRow({
       >
         <i
           className="pointer-events-none absolute bottom-0 top-0 border-l-2 border-dotted border-[#c4cedd]"
-          style={{ left: `${100 / 11}%` }}
-        />
-        <i
-          className="pointer-events-none absolute bottom-0 top-0 border-l-2 border-dotted border-[#c4cedd]"
-          style={{ left: `${1000 / 11}%` }}
+          style={{ left: "90%" }}
         />
         {displayedJobs.map((position, index) => {
           const preview = Boolean(isPreviewEmployee && index === displayedJobs.length - 1);
-          const travelLeft = ((position.cleaningStart - position.travelMinutes - 420) / 660) * 100;
-          const cleaningLeft = ((position.cleaningStart - 420) / 660) * 100;
-          const width = Math.max((position.location.duration / 660) * 100, 7);
+          const travelLeft =
+            ((position.cleaningStart - position.travelMinutes - TIMELINE_START_MINUTE) /
+              TIMELINE_DURATION_MINUTES) *
+            100;
+          const cleaningLeft =
+            ((position.cleaningStart - TIMELINE_START_MINUTE) / TIMELINE_DURATION_MINUTES) * 100;
+          const width = Math.max(
+            (position.location.duration / TIMELINE_DURATION_MINUTES) * 100,
+            7,
+          );
           return (
             <span key={`${position.assignment.locationId}-${preview ? "preview" : "confirmed"}`}>
               {position.travelMinutes > 0 && (
@@ -78,7 +118,7 @@ export default function EmployeeScheduleRow({
                   className={`absolute top-5 h-4.25 min-w-0.75 rounded-sm border border-[#e1e5ec] bg-[repeating-linear-gradient(135deg,#fff,#fff_3px,#d8dfeb_3px,#d8dfeb_5px)] ${preview ? "z-2 border-[#7188ac] bg-[repeating-linear-gradient(135deg,#edf3fc,#edf3fc_3px,#7892bb_3px,#7892bb_5px)]" : ""}`}
                   style={{
                     left: `${travelLeft}%`,
-                    width: `${(position.travelMinutes / 660) * 100}%`,
+                    width: `${(position.travelMinutes / TIMELINE_DURATION_MINUTES) * 100}%`,
                   }}
                   title={`Siirtymä ${position.travelMinutes} min`}
                 />
@@ -149,12 +189,12 @@ export default function EmployeeScheduleRow({
           (() => {
             const next = displayedJobs[dropTarget];
             const left = next
-              ? ((next.cleaningStart - 420) / 660) * 100
+              ? ((next.cleaningStart - TIMELINE_START_MINUTE) / TIMELINE_DURATION_MINUTES) * 100
               : displayedJobs.length
                 ? ((displayedJobs.at(-1)!.cleaningStart +
                     displayedJobs.at(-1)!.location.duration -
-                    420) /
-                    660) *
+                    TIMELINE_START_MINUTE) /
+                    TIMELINE_DURATION_MINUTES) *
                   100
                 : 0;
             return (

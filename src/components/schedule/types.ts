@@ -1,5 +1,9 @@
 import type { Employee, Location } from "../../mock-data/types";
 
+export const TIMELINE_START_MINUTE = 8 * 60;
+export const TIMELINE_END_MINUTE = 18 * 60;
+export const TIMELINE_DURATION_MINUTES = TIMELINE_END_MINUTE - TIMELINE_START_MINUTE;
+
 export type Assignment = { locationId: string; employeeId: string };
 export type Plan = Record<string, Assignment[]>;
 

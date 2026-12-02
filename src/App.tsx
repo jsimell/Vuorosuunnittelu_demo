@@ -10,7 +10,14 @@ import MainSection from "./components/layout/MainSection";
 import Sidebar from "./components/layout/Sidebar";
 import LocationList, { type SortKey } from "./components/locations/LocationList";
 import DaySchedule from "./components/schedule/DaySchedule";
-import type { Assignment, EmployeeGroup, Plan, PositionedJob } from "./components/schedule/types";
+import {
+  TIMELINE_START_MINUTE,
+  type Assignment,
+  type EmployeeGroup,
+  type Plan,
+  type PositionedJob,
+} from "./components/schedule/types";
+import { getScheduledWorkMinutes } from "./components/schedule/workTime";
 import { addDays, dateStamp, dayKey, demoWeek } from "./utils/date";
 
 const STORE = "vuorosuunnittelu-demo-plan-v1";
@@ -72,11 +79,18 @@ function App() {
   const assignments = plan[key] ?? [];
   // This plan is the source of truth for planned dates; empty mock data stays unchanged.
   const scheduledDateByLocation = new Map<string, string>();
+  const scheduledEmployeeByLocation = new Map<string, string>();
   for (let weekday = 0; weekday < 5; weekday++) {
     const date = dateStamp(addDays(week, weekday));
     for (const assignment of plan[dayKey(week, weekday)] ?? []) {
       if (!scheduledDateByLocation.has(assignment.locationId)) {
         scheduledDateByLocation.set(assignment.locationId, date);
+        const employeeName = employees.find(
+          (employee) => employee.id === assignment.employeeId,
+        )?.name;
+        if (employeeName) {
+          scheduledEmployeeByLocation.set(assignment.locationId, employeeName);
+        }
       }
     }
   }
@@ -167,7 +181,7 @@ function App() {
 
   /** Starts the first cleaning at 08:00, then lays out jobs and inter-location travel sequentially. */
   const layoutFor = (jobs: Assignment[]): PositionedJob[] => {
-    let cursor = 480; // Timeline origin is 07:00; the first cleaning starts at 08:00.
+    let cursor = TIMELINE_START_MINUTE;
     let previousLocation: string | undefined;
     const positioned: PositionedJob[] = [];
     for (const assignment of jobs) {
@@ -183,6 +197,21 @@ function App() {
     }
     return positioned;
   };
+
+  const weeklyWorkMinutesByEmployee = new Map(employees.map((employee) => [employee.id, 0]));
+  for (let weekday = 0; weekday < 5; weekday++) {
+    const weekdayAssignments = plan[dayKey(week, weekday)] ?? [];
+    for (const employee of employees) {
+      const employeeJobs = layoutFor(
+        weekdayAssignments.filter((assignment) => assignment.employeeId === employee.id),
+      );
+      weeklyWorkMinutesByEmployee.set(
+        employee.id,
+        (weeklyWorkMinutesByEmployee.get(employee.id) ?? 0) +
+          getScheduledWorkMinutes(employeeJobs),
+      );
+    }
+  }
 
   const isAvailableToday = (employee: Employee) =>
     availableEmployeeIds === null || availableEmployeeIds.has(employee.id);
@@ -247,6 +276,7 @@ function App() {
                 recurring.filter((location) => !locationsPlacedThisWeek.has(location.id)).length
               }
               scheduledDateByLocation={scheduledDateByLocation}
+              scheduledEmployeeByLocation={scheduledEmployeeByLocation}
               locationsPlacedThisWeek={locationsPlacedThisWeek}
               visibleCount={visibleRecurring}
               onShowMore={() =>
@@ -277,6 +307,7 @@ function App() {
                 oneTime.filter((location) => !locationsPlacedThisWeek.has(location.id)).length
               }
               scheduledDateByLocation={scheduledDateByLocation}
+              scheduledEmployeeByLocation={scheduledEmployeeByLocation}
               locationsPlacedThisWeek={locationsPlacedThisWeek}
               visibleCount={visibleOneTime}
               onShowMore={() =>
@@ -307,6 +338,7 @@ function App() {
             onCancelAssignment={() => setAssignmentLocationId(null)}
             onConfirmAssignment={confirmAssignment}
             assignments={assignments}
+            weeklyWorkMinutesByEmployee={weeklyWorkMinutesByEmployee}
             onCommitReorder={commitReorder}
             locationsById={locationsById}
             onAssignExisting={assignExisting}

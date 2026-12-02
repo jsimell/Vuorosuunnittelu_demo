@@ -12,6 +12,7 @@ interface LocationListProps {
   totalCount: number;
   unplannedCount: number;
   scheduledDateByLocation: Map<string, string>;
+  scheduledEmployeeByLocation: Map<string, string>;
   locationsPlacedThisWeek: Set<string>;
   visibleCount: number;
   onShowMore: () => void;
@@ -34,6 +35,7 @@ export default function LocationList({
   totalCount,
   unplannedCount,
   scheduledDateByLocation,
+  scheduledEmployeeByLocation,
   locationsPlacedThisWeek,
   visibleCount,
   onShowMore,
@@ -179,6 +181,7 @@ export default function LocationList({
             key={location.id}
             location={location}
             scheduledDate={scheduledDateByLocation.get(location.id)}
+            scheduledEmployee={scheduledEmployeeByLocation.get(location.id)}
             alreadyScheduled={locationsPlacedThisWeek.has(location.id)}
             disabled={disabled}
             onAdd={() => onAdd(location)}

@@ -5,6 +5,7 @@ import { formatDuration } from "../../utils/formatDuration";
 import EmployeeScheduleRow from "./EmployeeScheduleRow";
 import useScheduleReordering from "./useScheduleReordering";
 import type { Assignment, EmployeeGroup, PositionedJob } from "./types";
+import { getScheduledWorkMinutes } from "./workTime";
 
 interface DayScheduleProps {
   scheduleRef: RefObject<HTMLElement | null>;
@@ -14,6 +15,7 @@ interface DayScheduleProps {
   onCancelAssignment: () => void;
   onConfirmAssignment: (employeeId: string) => void;
   assignments: Assignment[];
+  weeklyWorkMinutesByEmployee: Map<string, number>;
   onCommitReorder: (value: Assignment[]) => void;
   locationsById: Map<string, Location>;
   onAssignExisting: (locationId: string, employeeId: string) => void;
@@ -37,6 +39,7 @@ export default function DaySchedule({
   onCancelAssignment,
   onConfirmAssignment,
   assignments,
+  weeklyWorkMinutesByEmployee,
   onCommitReorder,
   locationsById,
   onAssignExisting,
@@ -151,39 +154,41 @@ export default function DaySchedule({
       )}
       <div className="min-w-0 overflow-x-auto" ref={scrollBoxRef}>
         <div className="min-w-200 max-[720px]:min-w-185">
-          <div className="grid h-4 grid-cols-[174px_1fr] max-[720px]:grid-cols-[145px_1fr]">
+          <div className="grid h-4 grid-cols-[150px_116px_minmax(0,1fr)] max-[720px]:grid-cols-[135px_104px_minmax(0,1fr)]">
+            <div />
             <div />
             <div className="relative text-[9px] font-semibold text-[#66748c]">
-              <span className="absolute top-0 left-[9.09%] -translate-x-1/2 whitespace-nowrap">
-                Työaika alkaa aikaisintaan
-              </span>
-              <span className="absolute top-0 left-[90.91%] -translate-x-1/2 whitespace-nowrap">
+              <span className="absolute top-0 left-[90%] -translate-x-1/2 whitespace-nowrap">
                 Työaika päättyy viimeistään
               </span>
             </div>
           </div>
           <div className="relative overflow-hidden rounded-lg border border-[#e8ecf2] bg-white">
-            <div className="grid grid-cols-[174px_1fr] max-[720px]:grid-cols-[145px_1fr]">
+            <div className="grid grid-cols-[150px_116px_minmax(0,1fr)] max-[720px]:grid-cols-[135px_104px_minmax(0,1fr)]">
               <div className="flex h-9.75 items-center border-r border-b border-[#e9edf3] bg-[#e9edf6] pl-3.25 text-[11px] font-bold text-[#5a6780]">
                 Työntekijä
               </div>
+              <div className="flex h-9.75 items-center justify-center border-r border-b border-[#e9edf3] bg-[#e9edf6] text-[11px] font-bold text-[#5a6780]">
+                Työtunnit
+              </div>
               <div className="relative h-9.75 border-b border-[#e9edf3] bg-[#e9edf6]">
-                {Array.from({ length: 12 }, (_, i) => (
+                {Array.from({ length: 11 }, (_, i) => (
                   <span
-                    className={`absolute bottom-2 text-[11px] text-[#5a6780] ${i === 0 ? "translate-x-0 pl-1" : i === 11 ? "-translate-x-full pr-1" : "-translate-x-1/2"}`}
+                    className={`absolute bottom-2 text-[11px] text-[#5a6780] ${i === 0 ? "translate-x-0 pl-1" : i === 10 ? "-translate-x-full pr-1" : "-translate-x-1/2"}`}
                     key={i}
-                    style={{ left: `${(i / 11) * 100}%` }}
-                  >{`${String(7 + i).padStart(2, "0")}:00`}</span>
+                    style={{ left: `${(i / 10) * 100}%` }}
+                  >{`${String(8 + i).padStart(2, "0")}:00`}</span>
                 ))}
               </div>
               {employeeGroups.flatMap((group) => [
                 <div
-                  className={`col-span-2 grid h-7 grid-cols-[174px_1fr] bg-[#f1f3f6] max-[720px]:grid-cols-[145px_1fr] ${group.id === "full-time" ? "border-t-4 border-white" : ""}`}
+                  className={`col-span-3 grid h-7 grid-cols-[150px_116px_minmax(0,1fr)] bg-[#f1f3f6] max-[720px]:grid-cols-[135px_104px_minmax(0,1fr)] ${group.id === "full-time" ? "border-t-4 border-white" : ""}`}
                   key={`group-${group.id}`}
                 >
                   <div className="relative z-1 flex items-center whitespace-nowrap border-b border-[#e9edf3] pl-3.25 text-[10px] font-bold text-[#5a6780]">
                     {group.label}
                   </div>
+                  <div className="border-r border-b border-[#e9edf3]" />
                   <div className="border-b border-[#e9edf3]" />
                 </div>,
                 ...group.employees.map((employee) => {
@@ -205,11 +210,23 @@ export default function DaySchedule({
                         ]
                       : employeeJobs,
                   );
+                  const dailyWorkMinutes = getScheduledWorkMinutes(displayedJobs);
+                  const committedDailyWorkMinutes = getScheduledWorkMinutes(
+                    layoutFor(
+                      assignments.filter((item) => item.employeeId === employee.id),
+                    ),
+                  );
+                  const weeklyWorkMinutes =
+                    (weeklyWorkMinutesByEmployee.get(employee.id) ?? 0) +
+                    dailyWorkMinutes -
+                    committedDailyWorkMinutes;
                   return (
                     <EmployeeScheduleRow
                       key={employee.id}
                       employee={employee}
                       employeeIsAvailable={employeeIsAvailable}
+                      dailyWorkMinutes={dailyWorkMinutes}
+                      weeklyWorkMinutes={weeklyWorkMinutes}
                       isAssigning={isAssigning}
                       isPreviewEmployee={Boolean(isPreviewEmployee)}
                       displayedJobs={displayedJobs}

@@ -19,6 +19,7 @@ function plannedLabel(date: string | undefined): string {
 interface LocationCardProps {
   location: Location;
   scheduledDate?: string;
+  scheduledEmployee?: string;
   alreadyScheduled: boolean;
   disabled: boolean;
   onAdd: () => void;
@@ -27,6 +28,7 @@ interface LocationCardProps {
 export default function LocationCard({
   location,
   scheduledDate,
+  scheduledEmployee,
   alreadyScheduled,
   disabled,
   onAdd,
@@ -98,6 +100,14 @@ export default function LocationCard({
           <strong className="text-[11px] leading-[1.3] font-bold text-[#34445f] max-[720px]:text-[10px]">
             {plannedLabel(scheduledDate)}
           </strong>
+          {scheduledEmployee && (
+            <span
+              className="overflow-hidden text-ellipsis whitespace-nowrap text-[10px] leading-[1.3] text-[#3f4e68]"
+              title={scheduledEmployee}
+            >
+              {scheduledEmployee}
+            </span>
+          )}
         </div>
         {!disabled && (
           <button

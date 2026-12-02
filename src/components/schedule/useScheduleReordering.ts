@@ -9,7 +9,13 @@ import {
 } from "react";
 import type { Employee } from "../../mock-data/types";
 import { employees } from "../../mock-data/employees";
-import type { Assignment, EmployeeGroup, PositionedJob } from "./types";
+import {
+  TIMELINE_DURATION_MINUTES,
+  TIMELINE_START_MINUTE,
+  type Assignment,
+  type EmployeeGroup,
+  type PositionedJob,
+} from "./types";
 
 interface UseScheduleReorderingProps {
   assignments: Assignment[];
@@ -305,8 +311,9 @@ export default function useScheduleReordering({
       snapshot.set(
         id,
         positioned.map((job) => ({
-          left: ((job.cleaningStart - 420) / 660) * width,
-          width: Math.max((job.location.duration / 660) * width, 52),
+          left:
+            ((job.cleaningStart - TIMELINE_START_MINUTE) / TIMELINE_DURATION_MINUTES) * width,
+          width: Math.max((job.location.duration / TIMELINE_DURATION_MINUTES) * width, 52),
         })),
       );
     }
