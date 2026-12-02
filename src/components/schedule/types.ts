@@ -7,7 +7,6 @@ export interface PositionedJob {
   assignment: Assignment;
   location: Location;
   travelMinutes: number;
-  travelStart: number;
   cleaningStart: number;
 }
 

@@ -22,7 +22,7 @@ interface DayScheduleProps {
   isAvailableToday: (employee: Employee) => boolean;
   previewEmployeeId: string | null;
   onPreviewEmployee: (employeeId: string) => void;
-  layoutFor: (employeeId: string, jobs: Assignment[]) => PositionedJob[];
+  layoutFor: (jobs: Assignment[]) => PositionedJob[];
 }
 
 /**
@@ -97,7 +97,8 @@ export default function DaySchedule({
             </div>
           ) : (
             <p className="mt-1.75 text-[13px] text-[#596780]">
-              Lisää kohteita päivän kulkuun ja osoita ne työntekijöille.
+              Siirtele olemassa olevia siivouskohteita raahaamalla tai lisää uusi kohde ylhäällä
+              olevasta listasta.
             </p>
           )}
         </div>
@@ -197,7 +198,6 @@ export default function DaySchedule({
                     previewEmployeeId === employee.id &&
                     assignmentLocation;
                   const displayedJobs = layoutFor(
-                    employee.id,
                     isPreviewEmployee && assignmentLocationId
                       ? [
                           ...employeeJobs,

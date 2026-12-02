@@ -16,7 +16,7 @@ interface UseScheduleReorderingProps {
   isAssigning: boolean;
   employeeGroups: EmployeeGroup[];
   isAvailableToday: (employee: Employee) => boolean;
-  layoutFor: (employeeId: string, jobs: Assignment[]) => PositionedJob[];
+  layoutFor: (jobs: Assignment[]) => PositionedJob[];
   onCommitReorder: (assignments: Assignment[]) => void;
 }
 
@@ -300,7 +300,7 @@ export default function useScheduleReordering({
       const assignmentsForRow = assignments.filter(
         (item) => item.employeeId === id && item.locationId !== position.assignment.locationId,
       );
-      const positioned = layoutFor(id, assignmentsForRow);
+      const positioned = layoutFor(assignmentsForRow);
       const width = timeline.clientWidth;
       snapshot.set(
         id,

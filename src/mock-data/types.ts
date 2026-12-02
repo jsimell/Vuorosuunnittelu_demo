@@ -8,7 +8,6 @@ export interface Employee {
   employmentCategory: EmploymentCategory;
   wage: number;
   isInTraining: boolean;
-  startingLocationId: string;
 }
 
 export interface EmployeeAvailability {
@@ -18,7 +17,10 @@ export interface EmployeeAvailability {
   availableWeekdays: Weekday[];
 }
 
-export interface CleaningHistoryEntry { employeeId: string; date: string }
+export interface CleaningHistoryEntry {
+  employeeId: string;
+  date: string;
+}
 interface LocationBase {
   id: string;
   address: string;
@@ -41,4 +43,8 @@ export interface OneTimeLocation extends LocationBase {
   plannedCleaningDate: string | null;
 }
 export type Location = RecurringLocation | OneTimeLocation;
-export interface TravelTime { fromLocationId: string; toLocationId: string; durationMinutes: number }
+export interface TravelTime {
+  fromLocationId: string;
+  toLocationId: string;
+  durationMinutes: number;
+}

@@ -8,7 +8,6 @@ export const employees: Employee[] = [
     employmentCategory: "full-time",
     wage: 16.3,
     isInTraining: false,
-    startingLocationId: "home-helsinki-kallio",
   },
   {
     id: "e02",
@@ -16,7 +15,6 @@ export const employees: Employee[] = [
     employmentCategory: "full-time",
     wage: 16.18,
     isInTraining: false,
-    startingLocationId: "home-espoo-leppavaara",
   },
   {
     id: "e03",
@@ -24,7 +22,6 @@ export const employees: Employee[] = [
     employmentCategory: "full-time",
     wage: 16.12,
     isInTraining: false,
-    startingLocationId: "home-espoo-matinkyla",
   },
   {
     id: "e04",
@@ -32,7 +29,6 @@ export const employees: Employee[] = [
     employmentCategory: "full-time",
     wage: 16.05,
     isInTraining: false,
-    startingLocationId: "home-helsinki-pasila",
   },
   {
     id: "e05",
@@ -40,7 +36,6 @@ export const employees: Employee[] = [
     employmentCategory: "full-time",
     wage: 16.0,
     isInTraining: false,
-    startingLocationId: "home-vantaa-tikkurila",
   },
   {
     id: "e06",
@@ -48,7 +43,6 @@ export const employees: Employee[] = [
     employmentCategory: "full-time",
     wage: 15.98,
     isInTraining: false,
-    startingLocationId: "home-helsinki-kallio",
   },
   {
     id: "e07",
@@ -56,7 +50,6 @@ export const employees: Employee[] = [
     employmentCategory: "full-time",
     wage: 15.94,
     isInTraining: false,
-    startingLocationId: "home-espoo-leppavaara",
   },
   {
     id: "e08",
@@ -64,7 +57,6 @@ export const employees: Employee[] = [
     employmentCategory: "full-time",
     wage: 15.91,
     isInTraining: false,
-    startingLocationId: "home-espoo-matinkyla",
   },
   {
     id: "e09",
@@ -72,7 +64,6 @@ export const employees: Employee[] = [
     employmentCategory: "full-time",
     wage: 15.88,
     isInTraining: false,
-    startingLocationId: "home-helsinki-pasila",
   },
   {
     id: "e10",
@@ -80,7 +71,6 @@ export const employees: Employee[] = [
     employmentCategory: "full-time",
     wage: 15.84,
     isInTraining: false,
-    startingLocationId: "home-vantaa-tikkurila",
   },
   {
     id: "e11",
@@ -88,7 +78,6 @@ export const employees: Employee[] = [
     employmentCategory: "part-time",
     wage: 15.92,
     isInTraining: false,
-    startingLocationId: "home-helsinki-kallio",
   },
   {
     id: "e12",
@@ -96,7 +85,6 @@ export const employees: Employee[] = [
     employmentCategory: "part-time",
     wage: 15.85,
     isInTraining: false,
-    startingLocationId: "home-helsinki-pasila",
   },
   {
     id: "e13",
@@ -104,7 +92,6 @@ export const employees: Employee[] = [
     employmentCategory: "part-time",
     wage: 15.78,
     isInTraining: false,
-    startingLocationId: "home-vantaa-tikkurila",
   },
   {
     id: "e14",
@@ -112,7 +99,6 @@ export const employees: Employee[] = [
     employmentCategory: "part-time",
     wage: 15.72,
     isInTraining: false,
-    startingLocationId: "home-vantaa-myrmaki",
   },
   {
     id: "e15",
@@ -120,7 +106,6 @@ export const employees: Employee[] = [
     employmentCategory: "part-time",
     wage: 15.66,
     isInTraining: false,
-    startingLocationId: "home-espoo-tapiola",
   },
   {
     id: "e16",
@@ -128,7 +113,6 @@ export const employees: Employee[] = [
     employmentCategory: "part-time",
     wage: 15.6,
     isInTraining: false,
-    startingLocationId: "home-helsinki-kallio",
   },
   {
     id: "e17",
@@ -136,7 +120,6 @@ export const employees: Employee[] = [
     employmentCategory: "part-time",
     wage: 15.55,
     isInTraining: false,
-    startingLocationId: "home-espoo-leppavaara",
   },
   {
     id: "e18",
@@ -144,7 +127,6 @@ export const employees: Employee[] = [
     employmentCategory: "part-time",
     wage: 15.5,
     isInTraining: false,
-    startingLocationId: "home-espoo-matinkyla",
   },
   {
     id: "e19",
@@ -152,7 +134,6 @@ export const employees: Employee[] = [
     employmentCategory: "part-time",
     wage: 12.5,
     isInTraining: true,
-    startingLocationId: "home-helsinki-pasila",
   },
   {
     id: "e20",
@@ -160,7 +141,6 @@ export const employees: Employee[] = [
     employmentCategory: "part-time",
     wage: 12.5,
     isInTraining: true,
-    startingLocationId: "home-vantaa-tikkurila",
   },
   {
     id: "e21",
@@ -168,7 +148,6 @@ export const employees: Employee[] = [
     employmentCategory: "gig-worker",
     wage: 16.0,
     isInTraining: false,
-    startingLocationId: "home-helsinki-kallio",
   },
   {
     id: "e22",
@@ -176,7 +155,6 @@ export const employees: Employee[] = [
     employmentCategory: "gig-worker",
     wage: 15.96,
     isInTraining: false,
-    startingLocationId: "home-vantaa-myrmaki",
   },
   {
     id: "e23",
@@ -184,7 +162,6 @@ export const employees: Employee[] = [
     employmentCategory: "gig-worker",
     wage: 15.91,
     isInTraining: false,
-    startingLocationId: "home-espoo-tapiola",
   },
   {
     id: "e24",
@@ -192,7 +169,6 @@ export const employees: Employee[] = [
     employmentCategory: "gig-worker",
     wage: 15.87,
     isInTraining: false,
-    startingLocationId: "home-helsinki-kontula",
   },
   {
     id: "e25",
@@ -200,7 +176,6 @@ export const employees: Employee[] = [
     employmentCategory: "gig-worker",
     wage: 15.82,
     isInTraining: false,
-    startingLocationId: "home-helsinki-kallio",
   },
   {
     id: "e26",
@@ -208,7 +183,6 @@ export const employees: Employee[] = [
     employmentCategory: "gig-worker",
     wage: 15.78,
     isInTraining: false,
-    startingLocationId: "home-helsinki-kallio",
   },
   {
     id: "e27",
@@ -216,7 +190,6 @@ export const employees: Employee[] = [
     employmentCategory: "gig-worker",
     wage: 12.5,
     isInTraining: true,
-    startingLocationId: "home-espoo-matinkyla",
   },
   {
     id: "e28",
@@ -224,7 +197,6 @@ export const employees: Employee[] = [
     employmentCategory: "gig-worker",
     wage: 15.58,
     isInTraining: false,
-    startingLocationId: "home-helsinki-pasila",
   },
   {
     id: "e29",
@@ -232,7 +204,6 @@ export const employees: Employee[] = [
     employmentCategory: "gig-worker",
     wage: 15.43,
     isInTraining: false,
-    startingLocationId: "home-vantaa-tikkurila",
   },
   {
     id: "e30",
@@ -240,18 +211,5 @@ export const employees: Employee[] = [
     employmentCategory: "gig-worker",
     wage: 12.5,
     isInTraining: true,
-    startingLocationId: "home-vantaa-myrmaki",
   },
-];
-
-/** Fictional employee home/start nodes used by the deterministic local travel model. */
-export const employeeStartingLocations = [
-  "home-helsinki-kallio",
-  "home-helsinki-pasila",
-  "home-espoo-leppavaara",
-  "home-espoo-tapiola",
-  "home-vantaa-tikkurila",
-  "home-helsinki-kontula",
-  "home-espoo-matinkyla",
-  "home-vantaa-myrmaki",
 ];

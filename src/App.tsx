@@ -27,7 +27,7 @@ const storedPlan = (): Plan => {
 
 function App() {
   const [week, setWeek] = useState(demoWeek);
-  const [day, setDay] = useState((new Date().getDay() + 6) % 7);
+  const [day, setDay] = useState(0);
   const [plan, setPlan] = useState<Plan>(storedPlan);
   const [availableEmployeeIds, setAvailableEmployeeIds] = useState<Set<string> | null>(null);
   const [sorts, setSorts] = useState<Record<"recurring" | "one-time", SortKey>>({
@@ -165,20 +165,19 @@ function App() {
     (location) => showScheduledOneTime || !locationsPlacedThisWeek.has(location.id),
   );
 
-  /** Reserves 07:00-08:00 for the first commute, then lays out jobs sequentially. */
-  const layoutFor = (employeeId: string, jobs: Assignment[]): PositionedJob[] => {
-    const employee = employees.find((person) => person.id === employeeId);
-    if (!employee) return [];
-    let cursor = 420; // Timeline origin is 07:00; the visible timetable runs through 18:00.
-    let previousLocation = employee.startingLocationId;
+  /** Starts the first cleaning at 08:00, then lays out jobs and inter-location travel sequentially. */
+  const layoutFor = (jobs: Assignment[]): PositionedJob[] => {
+    let cursor = 480; // Timeline origin is 07:00; the first cleaning starts at 08:00.
+    let previousLocation: string | undefined;
     const positioned: PositionedJob[] = [];
     for (const assignment of jobs) {
       const location = locationsById.get(assignment.locationId);
       if (!location) continue;
-      const travelMinutes = getTravelTime(previousLocation, location.locationId) ?? 16;
-      const travelStart = positioned.length === 0 ? 480 - travelMinutes : cursor;
-      const cleaningStart = positioned.length === 0 ? 480 : cursor + travelMinutes;
-      positioned.push({ assignment, location, travelMinutes, travelStart, cleaningStart });
+      const travelMinutes = previousLocation
+        ? (getTravelTime(previousLocation, location.locationId) ?? 16)
+        : 0;
+      const cleaningStart = cursor + travelMinutes;
+      positioned.push({ assignment, location, travelMinutes, cleaningStart });
       cursor = cleaningStart + location.duration;
       previousLocation = location.locationId;
     }

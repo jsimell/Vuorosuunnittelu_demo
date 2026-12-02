@@ -37,7 +37,7 @@ export default function EmployeeScheduleRow({
   return (
     <div className="contents">
       <div
-        className={`flex h-14.5 items-center gap-2 border-r border-b border-[#e9edf3] px-2.75 text-[11px] whitespace-nowrap text-[#394761] ${employeeIsAvailable ? "" : "bg-[#f8f9fb]"} ${isPreviewEmployee ? "bg-[#eff4fc] text-[#1e3767] shadow-[inset_3px_0_#315b9b]" : ""}`}
+        className={`flex h-14.5 items-center gap-2 border-r border-b border-[#e9edf3] px-2.75 text-[11px] whitespace-nowrap text-[#394761] ${employeeIsAvailable ? "" : "bg-[#f5f6f8]"} ${isPreviewEmployee ? "bg-[#eff4fc] text-[#1e3767] shadow-[inset_3px_0_#315b9b]" : ""}`}
         onMouseEnter={() => isAssigning && onPreview(employee.id)}
       >
         <span
@@ -51,7 +51,7 @@ export default function EmployeeScheduleRow({
         <span>{employee.name}</span>
       </div>
       <div
-        className={`relative h-14.5 border-b border-[#e7ebf1] ${employeeIsAvailable ? "bg-white" : "bg-[#f8f9fb]"} bg-[repeating-linear-gradient(90deg,transparent_0,transparent_calc(9.0909%-1px),#e9edf3_calc(9.0909%-1px),#e9edf3_9.0909%)] ${dropTarget !== null ? "shadow-[inset_0_0_0_2px_#8ba4cc]" : ""} ${isAssigning ? "cursor-crosshair" : ""}`}
+        className={`relative h-14.5 border-b border-[#e7ebf1] ${employeeIsAvailable ? "bg-white" : "bg-[#f5f6f8]"} bg-[repeating-linear-gradient(90deg,transparent_0,transparent_calc(9.0909%-1px),#e9edf3_calc(9.0909%-1px),#e9edf3_9.0909%)] ${dropTarget !== null ? "shadow-[inset_0_0_0_2px_#8ba4cc]" : ""} ${isAssigning ? "cursor-crosshair" : ""}`}
         onMouseEnter={() => isAssigning && onPreview(employee.id)}
         onFocus={() => isAssigning && onPreview(employee.id)}
         ref={timelineRef}
@@ -68,19 +68,21 @@ export default function EmployeeScheduleRow({
         />
         {displayedJobs.map((position, index) => {
           const preview = Boolean(isPreviewEmployee && index === displayedJobs.length - 1);
-          const travelLeft = ((position.travelStart - 420) / 660) * 100;
+          const travelLeft = ((position.cleaningStart - position.travelMinutes - 420) / 660) * 100;
           const cleaningLeft = ((position.cleaningStart - 420) / 660) * 100;
           const width = Math.max((position.location.duration / 660) * 100, 7);
           return (
             <span key={`${position.assignment.locationId}-${preview ? "preview" : "confirmed"}`}>
-              <i
-                className={`absolute top-5 h-4.25 min-w-0.75 rounded-sm border border-[#e1e5ec] bg-[repeating-linear-gradient(135deg,#fff,#fff_3px,#d8dfeb_3px,#d8dfeb_5px)] ${preview ? "z-2 border-[#7188ac] bg-[repeating-linear-gradient(135deg,#edf3fc,#edf3fc_3px,#7892bb_3px,#7892bb_5px)]" : ""}`}
-                style={{
-                  left: `${travelLeft}%`,
-                  width: `${(position.travelMinutes / 660) * 100}%`,
-                }}
-                title={`Siirtymä ${position.travelMinutes} min`}
-              />
+              {position.travelMinutes > 0 && (
+                <i
+                  className={`absolute top-5 h-4.25 min-w-0.75 rounded-sm border border-[#e1e5ec] bg-[repeating-linear-gradient(135deg,#fff,#fff_3px,#d8dfeb_3px,#d8dfeb_5px)] ${preview ? "z-2 border-[#7188ac] bg-[repeating-linear-gradient(135deg,#edf3fc,#edf3fc_3px,#7892bb_3px,#7892bb_5px)]" : ""}`}
+                  style={{
+                    left: `${travelLeft}%`,
+                    width: `${(position.travelMinutes / 660) * 100}%`,
+                  }}
+                  title={`Siirtymä ${position.travelMinutes} min`}
+                />
+              )}
               {preview ? (
                 <span
                   className="absolute top-3 h-8.5 min-w-0"
