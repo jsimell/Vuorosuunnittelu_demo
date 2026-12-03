@@ -21,6 +21,9 @@ export const weekNo = (date: Date) => {
 
 export const dateLabel = (date: Date) => `${date.getDate()}.${date.getMonth() + 1}.`;
 
+export const weekdayDateLabel = (date: Date) =>
+  `${["Su", "Ma", "Ti", "Ke", "To", "Pe", "La"][date.getDay()]} ${dateLabel(date)}`;
+
 export const dateStamp = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
