@@ -6,6 +6,7 @@ import EmployeeScheduleRow from "./EmployeeScheduleRow";
 import useScheduleReordering from "./useScheduleReordering";
 import type { Assignment, EmployeeGroup, PositionedJob } from "./types";
 import { getScheduledWorkMinutes } from "./workTime";
+import { Trash } from "lucide-react";
 
 interface DayScheduleProps {
   dateLabel: string;
@@ -150,7 +151,7 @@ export default function DaySchedule({
               onClick={() => setIsConfirmingClear(true)}
               disabled={isAssigning || isPlanPreview}
             >
-              <TrashIcon />
+              <Trash className="h-3.5 w-3.5" />
               Tyhjennä suunnitelma
             </button>
           ) : null}
@@ -305,19 +306,5 @@ export default function DaySchedule({
         {dragStatus}
       </div>
     </section>
-  );
-}
-
-function TrashIcon() {
-  return (
-    <svg aria-hidden="true" className="h-3 w-3" viewBox="0 0 16 16" fill="none">
-      <path
-        d="M2.5 4h11M6 4V2.5h4V4m2.5 0-.7 9H4.2l-.7-9m3 2.5v4m3-4v4"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
   );
 }
