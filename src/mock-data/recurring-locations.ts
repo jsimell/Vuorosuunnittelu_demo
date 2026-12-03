@@ -912,4 +912,74 @@ export const recurring: RecurringLocation[] = [
     ],
     plannedCleaningDates: [],
   },
+  {
+    id: "r66",
+    address: "Veturitie 12, Helsinki",
+    subtitle: "Kotisiivous, Helena Mäkelä",
+    kind: "recurring",
+    duration: 120, // 2h
+    locationId: "loc-r66",
+    cleaningHistory: [
+      { employeeId: "e03", date: "2026-11-27" },
+      { employeeId: "e03", date: "2026-11-20" },
+      { employeeId: "e03", date: "2026-11-13" },
+    ],
+    plannedCleaningDates: [],
+  },
+  {
+    id: "r67",
+    address: "Kilonkartanontie 6, Espoo",
+    subtitle: "Kotisiivous, Jukka Laine",
+    kind: "recurring",
+    duration: 210, // 3,5h
+    locationId: "loc-r67",
+    cleaningHistory: [
+      { employeeId: "e14", date: "2026-11-26" },
+      { employeeId: "e14", date: "2026-11-19" },
+      { employeeId: "e14", date: "2026-11-12" },
+    ],
+    plannedCleaningDates: [],
+  },
+  {
+    id: "r68",
+    address: "Koivukylänväylä 25, Vantaa",
+    subtitle: "Kotisiivous, Mari Hämäläinen",
+    kind: "recurring",
+    duration: 90, // 1,5h
+    locationId: "loc-r68",
+    cleaningHistory: [
+      { employeeId: "e13", date: "2026-11-25" },
+      { employeeId: "e13", date: "2026-11-18" },
+      { employeeId: "e13", date: "2026-11-11" },
+    ],
+    plannedCleaningDates: [],
+  },
+  {
+    id: "r69",
+    address: "Pohjoisranta 8, Helsinki",
+    subtitle: "Aava Toimistopalvelut Oy",
+    kind: "recurring",
+    duration: 180, // 3h
+    locationId: "loc-r69",
+    cleaningHistory: [
+      { employeeId: "e05", date: "2026-11-24" },
+      { employeeId: "e05", date: "2026-11-17" },
+      { employeeId: "e05", date: "2026-11-10" },
+    ],
+    plannedCleaningDates: [],
+  },
+  {
+    id: "r70",
+    address: "Niittykummuntie 2, Espoo",
+    subtitle: "Kotisiivous, Petri Kallio",
+    kind: "recurring",
+    duration: 150, // 2,5h
+    locationId: "loc-r70",
+    cleaningHistory: [
+      { employeeId: "e22", date: "2026-11-23" },
+      { employeeId: "e22", date: "2026-11-16" },
+      { employeeId: "e22", date: "2026-11-09" },
+    ],
+    plannedCleaningDates: [],
+  },
 ];
