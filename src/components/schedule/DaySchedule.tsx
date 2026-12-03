@@ -165,7 +165,7 @@ export default function DaySchedule({
           </span>
           <span className="flex items-center gap-1.25">
             <i className="h-2 w-2.75 rounded-xs border border-[#ccd5e5] bg-[repeating-linear-gradient(135deg,#fff,#fff_2px,#bdc8dc_2px,#bdc8dc_4px)]" />{" "}
-            Siirtymä
+            Siirtymä (15 min tarkkuudella)
           </span>
         </div>
       </div>
@@ -286,13 +286,11 @@ export default function DaySchedule({
                       onConfirmAssignment={onConfirmAssignment}
                       onCancelAssignment={onCancelAssignment}
                       onRemoveJob={onRemoveJob}
-                      onTaskPointerDown={(event, position) =>
-                        onTaskPointerDown(event, position, employee.id)
-                      }
+                      onTaskPointerDown={onTaskPointerDown}
                       onTaskKeyDown={(event, position) =>
                         onTaskKeyDown(event, position, employee.id)
                       }
-                      dropTarget={dropTarget?.employeeId === employee.id ? dropTarget.index : null}
+                      dropTarget={dropTarget?.employeeId === employee.id ? dropTarget : null}
                       timelineRef={(node) => registerTimeline(employee.id, node)}
                       available={employeeIsAvailable}
                     />

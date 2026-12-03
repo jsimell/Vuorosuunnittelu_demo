@@ -19,7 +19,7 @@ interface EmployeeScheduleRowProps {
   onRemoveJob: (locationId: string) => void;
   onTaskPointerDown: (event: PointerEvent<HTMLElement>, position: PositionedJob) => void;
   onTaskKeyDown: (event: KeyboardEvent<HTMLElement>, position: PositionedJob) => void;
-  dropTarget: number | null;
+  dropTarget: { startMinute: number } | null;
   timelineRef: RefCallback<HTMLDivElement>;
   available: boolean;
 }
@@ -47,6 +47,8 @@ export default function EmployeeScheduleRow({
     const roundedHours = Math.round(minutes / 15) / 4;
     return `${roundedHours.toLocaleString("fi-FI", { maximumFractionDigits: 2 })} h`;
   };
+  const dailyHoursExceeded = dailyWorkMinutes > 7.5 * 60;
+  const dailyHoursLabel = dailyHoursExceeded ? "Päivän työtunnit ylittävät 7,5 h." : undefined;
   const weeklyHourLimit = weeklyWorkHourLimits[employee.employmentCategory];
   const weeklyHoursExceeded = weeklyWorkMinutes > weeklyHourLimit * 60;
   const weeklyHoursLabel = weeklyHoursExceeded
@@ -73,7 +75,10 @@ export default function EmployeeScheduleRow({
       >
         <div className="flex items-center justify-between gap-1 whitespace-nowrap">
           <span>Päivä:</span>
-          <span className="inline-flex min-w-11 items-center justify-center rounded-full border border-[#dce4f1] bg-[#edf2fa] px-1.25 py-0.5 font-semibold tabular-nums text-[#31476f]">
+          <span
+            className={`inline-flex min-w-11 items-center justify-center rounded-full border px-1.25 py-0.5 font-semibold tabular-nums ${dailyHoursExceeded ? "border-[#e8bd78] bg-[#fff1d6] text-[#815313]" : "border-[#dce4f1] bg-[#edf2fa] text-[#31476f]"}`}
+            title={dailyHoursLabel}
+          >
             {formatWorkHours(dailyWorkMinutes)}
           </span>
         </div>
@@ -110,24 +115,49 @@ export default function EmployeeScheduleRow({
         {displayedJobs.map((position, index) => {
           const preview =
             isPlanPreview || Boolean(isPreviewEmployee && index === displayedJobs.length - 1);
+          const visibleDuration = Math.max(
+            0,
+            Math.min(
+              position.location.duration,
+              TIMELINE_START_MINUTE + TIMELINE_DURATION_MINUTES - position.cleaningStart,
+            ),
+          );
+          const travelStart = position.cleaningStart - position.travelMinutes;
           const travelLeft =
-            ((position.cleaningStart - position.travelMinutes - TIMELINE_START_MINUTE) /
-              TIMELINE_DURATION_MINUTES) *
-            100;
+            ((travelStart - TIMELINE_START_MINUTE) / TIMELINE_DURATION_MINUTES) * 100;
           const cleaningLeft =
             ((position.cleaningStart - TIMELINE_START_MINUTE) / TIMELINE_DURATION_MINUTES) * 100;
-          const width = Math.max((position.location.duration / TIMELINE_DURATION_MINUTES) * 100, 7);
+          const width = (visibleDuration / TIMELINE_DURATION_MINUTES) * 100;
+          const visibleTravelDuration = Math.max(
+            0,
+            Math.min(
+              position.travelMinutes,
+              TIMELINE_START_MINUTE + TIMELINE_DURATION_MINUTES - travelStart,
+            ),
+          );
           return (
             <span key={`${position.assignment.locationId}-${preview ? "preview" : "confirmed"}`}>
-              {position.travelMinutes > 0 && (
-                <i
-                  className={`absolute top-5 h-4.25 min-w-0.75 rounded-sm border border-[#e1e5ec] bg-[repeating-linear-gradient(135deg,#fff,#fff_3px,#d8dfeb_3px,#d8dfeb_5px)] ${preview ? "z-2 border-[#7188ac] bg-[repeating-linear-gradient(135deg,#edf3fc,#edf3fc_3px,#7892bb_3px,#7892bb_5px)]" : ""}`}
+              {position.travelMinutes > 0 && visibleTravelDuration > 0 && (
+                <span
+                  role="img"
+                  aria-label={`Siirtymä ${position.travelMinutes} min`}
+                  className="group/travel absolute top-5 z-3 h-4.25"
                   style={{
                     left: `${travelLeft}%`,
-                    width: `${(position.travelMinutes / TIMELINE_DURATION_MINUTES) * 100}%`,
+                    width: `${(visibleTravelDuration / TIMELINE_DURATION_MINUTES) * 100}%`,
                   }}
-                  title={`Siirtymä ${position.travelMinutes} min`}
-                />
+                >
+                  <i
+                    aria-hidden="true"
+                    className={`absolute inset-0 min-w-0.75 rounded-sm border border-[#e1e5ec] bg-[repeating-linear-gradient(135deg,#fff,#fff_3px,#d8dfeb_3px,#d8dfeb_5px)] ${preview ? "border-[#7188ac] bg-[repeating-linear-gradient(135deg,#edf3fc,#edf3fc_3px,#7892bb_3px,#7892bb_5px)]" : ""}`}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1 -translate-x-1/2 rounded border border-[#dce3ed] bg-white px-2 py-1 text-[9px] font-semibold whitespace-nowrap text-[#263957] shadow-[0_2px_6px_#14295b15] opacity-0 group-hover/travel:opacity-100"
+                  >
+                    Siirtymä {position.travelMinutes} min
+                  </span>
+                </span>
               )}
               {preview ? (
                 <span
@@ -192,12 +222,14 @@ export default function EmployeeScheduleRow({
                     title={`${position.location.address} · ${formatDuration(position.location.duration)}`}
                   >
                     <b className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[10px] leading-tight">
-                      {position.location.address}
+                      <span className="relative z-2">{position.location.address}</span>
                     </b>
                     <span
                       className={`min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[9px] leading-tight text-[#526585] ${position.location.kind === "one-time" ? "text-[#735c2a]" : ""}`}
                     >
-                      {formatDuration(position.location.duration)}
+                      <span className="relative z-2">
+                        {formatDuration(position.location.duration)}
+                      </span>
                     </span>
                   </span>
                   {!isAssigning && !isPlanPreview && (
@@ -216,16 +248,8 @@ export default function EmployeeScheduleRow({
         })}
         {dropTarget !== null &&
           (() => {
-            const next = displayedJobs[dropTarget];
-            const left = next
-              ? ((next.cleaningStart - TIMELINE_START_MINUTE) / TIMELINE_DURATION_MINUTES) * 100
-              : displayedJobs.length
-                ? ((displayedJobs.at(-1)!.cleaningStart +
-                    displayedJobs.at(-1)!.location.duration -
-                    TIMELINE_START_MINUTE) /
-                    TIMELINE_DURATION_MINUTES) *
-                  100
-                : 0;
+            const left =
+              ((dropTarget.startMinute - TIMELINE_START_MINUTE) / TIMELINE_DURATION_MINUTES) * 100;
             return (
               <i
                 aria-hidden="true"

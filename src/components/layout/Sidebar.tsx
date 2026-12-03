@@ -117,15 +117,15 @@ export default function Sidebar({
         ))}
       </nav>
       {!isPlanPreview && (
-        <section className="mt-auto w-64 max-w-full pt-7 max-[720px]:col-span-2 max-[720px]:mt-0 max-[720px]:w-full max-[720px]:pt-3">
+        <section className="mt-auto w-64 max-w-full px-2 pb-3 pt-7 max-[720px]:col-span-2 max-[720px]:mt-0 max-[720px]:w-full max-[720px]:pt-3">
           <div className="mb-4 h-px bg-[#e1e6ef]" />
           <h2 className="mb-2 mt-5.75 block text-[14px] font-bold text-[#2e3442] max-[720px]:my-0.5 max-[720px]:self-center">
             Generoi viikkokohtainen vuorosuunnitelma
           </h2>
           <p className="mt-2 text-[11px] leading-[1.5] text-[#596780]">
             Luo ehdotus viikon työvuoroista. Järjestelmä ottaa huomioon työntekijöiden saatavuuden,
-            tuntirajat, siivousten keston sekä siirtymät. Voit tarkistaa ehdotuksen ennen
-            hyväksymistä.
+            tuntirajat, siivousten keston sekä välttää pitkiä siirtymiä. Voit tarkistaa ehdotuksen
+            ennen hyväksymistä.
           </p>
           <div className="mt-3 flex justify-center">
             {isGeneratingPlan ? (
@@ -142,7 +142,7 @@ export default function Sidebar({
               </div>
             ) : (
               <button
-                className="w-full max-w-52 rounded-md border border-[#13275e] bg-[#13275e] px-3 py-2 text-[11px] font-bold text-white transition-colors hover:bg-[#0f1f52] disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-[75%] mt-1 max-w-52 rounded-md border border-[#13275e] bg-[#13275e] px-3 py-2 text-[11px] font-bold text-white transition-colors hover:bg-[#0f1f52] disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={!canGeneratePlan}
                 onClick={onGeneratePlan}
               >

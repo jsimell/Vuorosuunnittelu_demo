@@ -9,13 +9,13 @@ import {
 } from "react";
 import type { Employee } from "../../mock-data/types";
 import { employees } from "../../mock-data/employees";
+import type { Assignment, EmployeeGroup, PositionedJob } from "./types";
 import {
-  TIMELINE_DURATION_MINUTES,
-  TIMELINE_START_MINUTE,
-  type Assignment,
-  type EmployeeGroup,
-  type PositionedJob,
-} from "./types";
+  hasSchedulePlacementChanged,
+  materializeScheduleStarts,
+  moveScheduleAssignment,
+  snapTimelineStart,
+} from "./scheduleModel";
 
 interface UseScheduleReorderingProps {
   assignments: Assignment[];
@@ -46,17 +46,20 @@ export default function useScheduleReordering({
     startY: number;
     started: boolean;
     sourceRect: DOMRect;
-    sourceEmployee: string;
     overlay: HTMLDivElement;
     pointerOffsetX: number;
     pointerOffsetY: number;
-    snapshot: Map<string, { left: number; width: number }[]>;
   } | null>(null);
   const timelines = useRef(new Map<string, HTMLDivElement>());
   const scrollBox = useRef<HTMLDivElement>(null);
+  const layoutRef = useRef(layoutFor);
   const [dragPreview, setDragPreview] = useState<Assignment[] | null>(null);
   const [dragStatus, setDragStatus] = useState("");
-  const [dropTarget, setDropTarget] = useState<{ employeeId: string; index: number } | null>(null);
+  const [dropTarget, setDropTarget] = useState<{
+    employeeId: string;
+    startMinute: number;
+    desiredStartMinute: number;
+  } | null>(null);
   const raf = useRef(0);
   const assignmentsRef = useRef(assignments);
   const previewRef = useRef(dragPreview);
@@ -68,60 +71,98 @@ export default function useScheduleReordering({
     previewRef.current = dragPreview;
     targetRef.current = dropTarget;
     callbacks.current = { onCommitReorder };
-  }, [assignments, dragPreview, dropTarget, onCommitReorder]);
+    layoutRef.current = layoutFor;
+  }, [assignments, dragPreview, dropTarget, layoutFor, onCommitReorder]);
 
-  const updateAt = useCallback((x: number, y: number) => {
-    const drag = active.current;
-    if (!drag?.started) return;
-    const element = document
-      .elementFromPoint(x, y)
-      ?.closest<HTMLElement>("[data-timeline-employee]");
-    const employeeId = element?.dataset.timelineEmployee;
-    const timeline = employeeId ? timelines.current.get(employeeId) : undefined;
-    if (!employeeId || !timeline || element?.dataset.available !== "true") {
-      const needsReset =
-        targetRef.current !== null ||
-        previewRef.current?.some((item) => item.locationId === drag.id);
-      if (!needsReset) return;
-      targetRef.current = null;
-      setDropTarget(null);
-      const sourceOnly = assignmentsRef.current.filter((item) => item.locationId !== drag.id);
-      previewRef.current = sourceOnly;
-      setDragPreview(sourceOnly);
-      setDragStatus(
-        element?.dataset.available === "false"
-          ? "Työntekijä ei ole käytettävissä. Tehtävää ei voi pudottaa tähän."
-          : "Kohdetta ei valittu",
-      );
-      return;
-    }
-    const rect = timeline.getBoundingClientRect();
-    const contentX = x - rect.left + timeline.scrollLeft;
-    const employeeJobs = assignmentsRef.current.filter(
-      (item) => item.employeeId === employeeId && item.locationId !== drag.id,
-    );
-    const slots = drag.snapshot.get(employeeId) ?? [];
-    const index = slots.findIndex((slot) => contentX < slot.left + slot.width / 2);
-    const insertion = index < 0 ? employeeJobs.length : Math.min(index, employeeJobs.length);
-    if (targetRef.current?.employeeId === employeeId && targetRef.current.index === insertion)
-      return;
-    const remaining = assignmentsRef.current.filter((item) => item.locationId !== drag.id);
-    const targetAssignment = employeeJobs[insertion];
-    const targetIndex = targetAssignment
-      ? remaining.findIndex((item) => item.locationId === targetAssignment.locationId)
-      : remaining.reduce(
-          (n, item, i) => (item.employeeId === employeeId ? i + 1 : n),
-          remaining.length,
+  const updateAt = useCallback(
+    (x: number, y: number) => {
+      const drag = active.current;
+      if (!drag?.started) return;
+      const element = document
+        .elementFromPoint(x, y)
+        ?.closest<HTMLElement>("[data-timeline-employee]");
+      let employeeId = element?.dataset.timelineEmployee;
+      let timeline = employeeId ? timelines.current.get(employeeId) : undefined;
+      if (!timeline) {
+        for (const [id, candidate] of timelines.current) {
+          const rect = candidate.getBoundingClientRect();
+          if (y >= rect.top && y <= rect.bottom) {
+            employeeId = id;
+            timeline = candidate;
+            break;
+          }
+        }
+      }
+      if (!employeeId || !timeline || timeline.dataset.available !== "true") {
+        const needsReset =
+          targetRef.current !== null ||
+          previewRef.current?.some((item) => item.locationId === drag.id);
+        if (!needsReset) return;
+        targetRef.current = null;
+        setDropTarget(null);
+        const sourceOnly = materializeScheduleStarts(
+          assignmentsRef.current,
+          layoutRef.current,
+        ).filter((item) => item.locationId !== drag.id);
+        previewRef.current = sourceOnly;
+        setDragPreview(sourceOnly);
+        setDragStatus(
+          timeline?.dataset.available === "false"
+            ? "Työntekijä ei ole käytettävissä. Tehtävää ei voi pudottaa tähän."
+            : "Kohdetta ei valittu",
         );
-    remaining.splice(targetIndex, 0, { locationId: drag.id, employeeId });
-    previewRef.current = remaining;
-    setDragPreview(remaining);
-    setDropTarget({ employeeId, index: insertion });
-    targetRef.current = { employeeId, index: insertion };
-    setDragStatus(
-      `Kohde: ${employees.find((employee) => employee.id === employeeId)?.name}, paikka ${insertion + 1}`,
-    );
-  }, []);
+        return;
+      }
+      const rect = timeline.getBoundingClientRect();
+      const startMinute = snapTimelineStart(
+        x,
+        rect.left,
+        timeline.clientWidth,
+        drag.pointerOffsetX,
+      );
+      if (
+        targetRef.current?.employeeId === employeeId &&
+        targetRef.current.desiredStartMinute === startMinute
+      )
+        return;
+      const next = moveScheduleAssignment(
+        assignmentsRef.current,
+        drag.id,
+        employeeId,
+        startMinute,
+        layoutFor,
+      );
+      if (!next) {
+        if (!previewRef.current?.some((item) => item.locationId === drag.id)) {
+          previewRef.current = assignmentsRef.current;
+          setDragPreview(assignmentsRef.current);
+          setDropTarget(null);
+          targetRef.current = null;
+        }
+        setDragStatus("Tähän ei mahdu tehtävää ilman päällekkäisyyttä.");
+        return;
+      }
+      const positioned = next.find((item) => item.locationId === drag.id);
+      const placedStartMinute = positioned?.startMinute ?? startMinute;
+      previewRef.current = next;
+      setDragPreview(next);
+      setDropTarget({
+        employeeId,
+        startMinute: placedStartMinute,
+        desiredStartMinute: startMinute,
+      });
+      targetRef.current = {
+        employeeId,
+        startMinute: placedStartMinute,
+        desiredStartMinute: startMinute,
+      };
+      const time = `${String(Math.floor(placedStartMinute / 60)).padStart(2, "0")}:${String(placedStartMinute % 60).padStart(2, "0")}`;
+      setDragStatus(
+        `Kohde: ${employees.find((employee) => employee.id === employeeId)?.name}, klo ${time}`,
+      );
+    },
+    [layoutFor],
+  );
 
   const runAutoScroll = useCallback(
     function runAutoScrollFrame() {
@@ -189,7 +230,7 @@ export default function useScheduleReordering({
     const next = previewRef.current;
     if (valid && drag.started && next && next.some((item) => item.locationId === drag.id)) {
       const original = assignmentsRef.current;
-      if (JSON.stringify(original) !== JSON.stringify(next))
+      if (hasSchedulePlacementChanged(original, next, layoutRef.current))
         callbacks.current.onCommitReorder(next);
       drag.overlay.remove();
       setDragStatus("Tehtävä siirretty");
@@ -234,8 +275,11 @@ export default function useScheduleReordering({
       ) {
         drag.started = true;
         drag.overlay.style.display = "block";
-        setDragStatus("Tehtävä nostettu. Siirrä työntekijän riville.");
-        const sourceOnly = assignmentsRef.current.filter((item) => item.locationId !== drag.id);
+        setDragStatus("Tehtävä nostettu. Siirrä sitä aikajanalla tai toiselle työntekijälle.");
+        const sourceOnly = materializeScheduleStarts(
+          assignmentsRef.current,
+          layoutRef.current,
+        ).filter((item) => item.locationId !== drag.id);
         previewRef.current = sourceOnly;
         setDragPreview(sourceOnly);
       }
@@ -248,9 +292,18 @@ export default function useScheduleReordering({
     const up = (event: globalThis.PointerEvent) => {
       if (active.current?.pointerId === event.pointerId) {
         actions.current.updateAt(event.clientX, event.clientY);
-        const target = document
+        let target = document
           .elementFromPoint(event.clientX, event.clientY)
           ?.closest<HTMLElement>("[data-timeline-employee]");
+        if (!target) {
+          for (const timeline of timelines.current.values()) {
+            const rect = timeline.getBoundingClientRect();
+            if (event.clientY >= rect.top && event.clientY <= rect.bottom) {
+              target = timeline;
+              break;
+            }
+          }
+        }
         actions.current.finishDrag(target?.dataset.available === "true");
       }
     };
@@ -276,11 +329,7 @@ export default function useScheduleReordering({
     };
   }, []);
 
-  const onTaskPointerDown = (
-    event: PointerEvent<HTMLElement>,
-    position: PositionedJob,
-    employeeId: string,
-  ) => {
+  const onTaskPointerDown = (event: PointerEvent<HTMLElement>, position: PositionedJob) => {
     if (isAssigning || event.button !== 0 || (event.target as HTMLElement).closest("button"))
       return;
     const block = event.currentTarget;
@@ -301,22 +350,6 @@ export default function useScheduleReordering({
       opacity: ".94",
     });
     document.body.append(overlay);
-    const snapshot = new Map<string, { left: number; width: number }[]>();
-    for (const [id, timeline] of timelines.current) {
-      const assignmentsForRow = assignments.filter(
-        (item) => item.employeeId === id && item.locationId !== position.assignment.locationId,
-      );
-      const positioned = layoutFor(assignmentsForRow);
-      const width = timeline.clientWidth;
-      snapshot.set(
-        id,
-        positioned.map((job) => ({
-          left:
-            ((job.cleaningStart - TIMELINE_START_MINUTE) / TIMELINE_DURATION_MINUTES) * width,
-          width: Math.max((job.location.duration / TIMELINE_DURATION_MINUTES) * width, 52),
-        })),
-      );
-    }
     active.current = {
       id: position.assignment.locationId,
       pointerId: event.pointerId,
@@ -326,11 +359,9 @@ export default function useScheduleReordering({
       startY: event.clientY,
       started: false,
       sourceRect: rect,
-      sourceEmployee: employeeId,
       overlay,
       pointerOffsetX: event.clientX - rect.left,
       pointerOffsetY: event.clientY - rect.top,
-      snapshot,
     };
     event.preventDefault();
   };

@@ -5,7 +5,11 @@ export const WORKDAY_START_MINUTE = 8 * 60;
 export const TIMELINE_END_MINUTE = 18 * 60;
 export const TIMELINE_DURATION_MINUTES = TIMELINE_END_MINUTE - TIMELINE_START_MINUTE;
 
-export type Assignment = { locationId: string; employeeId: string };
+export type Assignment = {
+  locationId: string;
+  employeeId: string;
+  startMinute?: number;
+};
 export type Plan = Record<string, Assignment[]>;
 
 export interface PositionedJob {

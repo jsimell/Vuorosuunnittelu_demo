@@ -10,12 +10,12 @@ import Sidebar from "./components/layout/Sidebar";
 import LocationList, { type SortKey } from "./components/locations/LocationList";
 import DaySchedule from "./components/schedule/DaySchedule";
 import {
-  WORKDAY_START_MINUTE,
   type Assignment,
   type EmployeeGroup,
   type Plan,
   type PositionedJob,
 } from "./components/schedule/types";
+import { appendScheduleAssignment, layoutSchedule } from "./components/schedule/scheduleModel";
 import {
   generateWeeklyPlan,
   type GenerateWeekResult,
@@ -176,7 +176,13 @@ function App() {
     if (!assignmentLocation || !assignmentLocationId) return;
     if (!availableEmployeeIds.has(employeeId)) return;
     // The selected job enters the existing sequence only after explicit confirmation.
-    save({ ...plan, [key]: [...assignments, { locationId: assignmentLocationId, employeeId }] });
+    save({
+      ...plan,
+      [key]: appendScheduleAssignment(assignments, {
+        locationId: assignmentLocationId,
+        employeeId,
+      }),
+    });
     setAssignmentLocationId(null);
   };
   const assignExisting = (locationId: string, employeeId: string) => {
@@ -221,23 +227,8 @@ function App() {
     (location) => showScheduledOneTime || !locationsPlacedThisWeek.has(location.id),
   );
 
-  /** Starts the first cleaning at 08:00, then lays out jobs and inter-location travel sequentially. */
   const layoutFor = (jobs: Assignment[]): PositionedJob[] => {
-    let cursor = WORKDAY_START_MINUTE;
-    let previousLocation: string | undefined;
-    const positioned: PositionedJob[] = [];
-    for (const assignment of jobs) {
-      const location = locationsById.get(assignment.locationId);
-      if (!location) continue;
-      const travelMinutes = previousLocation
-        ? (getTravelTime(previousLocation, location.locationId) ?? 16)
-        : 0;
-      const cleaningStart = cursor + travelMinutes;
-      positioned.push({ assignment, location, travelMinutes, cleaningStart });
-      cursor = cleaningStart + location.duration;
-      previousLocation = location.locationId;
-    }
-    return positioned;
+    return layoutSchedule(jobs, locationsById, getTravelTime);
   };
 
   const weeklyWorkMinutesByEmployee = new Map(employees.map((employee) => [employee.id, 0]));
