@@ -408,7 +408,7 @@ function App() {
       {weeklyPlanPreview && (
         <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-3 pb-8">
           <section
-            className="pointer-events-auto flex w-full max-w-[780px] items-center justify-between gap-5 rounded-lg border border-[#dce4f1] bg-white px-4 py-3.5 shadow-[0_12px_36px_#14295b35] max-[720px]:flex-col max-[720px]:items-stretch max-[720px]:gap-3 max-[720px]:px-3 max-[720px]:py-3"
+            className="pointer-events-auto flex w-full max-w-195 items-center justify-between gap-5 rounded-lg border border-[#dce4f1] bg-white px-4 py-3.5 shadow-[0_12px_36px_#14295b35] max-[720px]:flex-col max-[720px]:items-stretch max-[720px]:gap-3 max-[720px]:px-3 max-[720px]:py-3"
             aria-label="Suunnitelman esikatselu"
           >
             <div className="min-w-0">
