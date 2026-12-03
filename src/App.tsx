@@ -139,6 +139,7 @@ function App() {
     setPlan(next);
     localStorage.setItem(STORE, JSON.stringify(next));
   };
+
   const generatePlan = async () => {
     if (isGeneratingPlan || isPlanPreview) return;
     setNotice("");
@@ -163,11 +164,13 @@ function App() {
       setIsGeneratingPlan(false);
     }
   };
+
   const acceptGeneratedPlan = () => {
     if (!weeklyPlanPreview) return;
     save({ ...plan, ...weeklyPlanPreview.plan });
     setWeeklyPlanPreview(null);
   };
+
   const beginAssignment = (location: Location) => {
     if (isAssigning) return;
     if (locationsPlacedThisWeek.has(location.id)) {
@@ -178,6 +181,7 @@ function App() {
     setPreviewEmployeeId(null);
     setAssignmentLocationId(location.id);
   };
+
   const confirmAssignment = (employeeId: string) => {
     if (!assignmentLocation || !assignmentLocationId) return;
     if (!availableEmployeeIds.has(employeeId)) return;
@@ -192,6 +196,7 @@ function App() {
     setAssignmentLocationId(null);
     setPreviewEmployeeId(null);
   };
+
   const assignExisting = (locationId: string, employeeId: string) => {
     save({
       ...plan,
@@ -200,9 +205,11 @@ function App() {
       ),
     });
   };
+
   const commitReorder = (next: Assignment[]) => {
     save({ ...plan, [key]: next });
   };
+
   const removeJob = (locationId: string) =>
     save({ ...plan, [key]: assignments.filter((item) => item.locationId !== locationId) });
   const clearWeekPlan = () => {

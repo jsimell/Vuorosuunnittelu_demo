@@ -49,8 +49,10 @@ export default function LocationList({
   disabled,
   onAdd,
 }: LocationListProps) {
-  const locationListRef = useRef<HTMLDivElement>(null);
   const [search, setSearch] = useState("");
+
+  const locationListRef = useRef<HTMLDivElement>(null);
+
   const matchingLocations = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("fi-FI");
     if (!query) return locations;
@@ -60,6 +62,7 @@ export default function LocationList({
       ),
     );
   }, [locations, search]);
+
   const sortOptions: [SortKey, string][] =
     kind === "recurring"
       ? [
@@ -72,16 +75,21 @@ export default function LocationList({
           ["orderDate", "Tilauspäivä"],
           ["address", "Osoite (A-Ö)"],
         ];
+
   const countPillColors =
     kind === "one-time"
       ? "border-[#eee1bc] bg-[#fbf2d9] text-[#78602b]"
       : "border-[#dce4f1] bg-[#edf2fa] text-[#31476f]";
+
   const totalCountPillColors =
     kind === "one-time"
       ? "border-[#d9c98f] bg-[#f3edda] text-[#78602b]"
       : "border-[#aebfdb] bg-[#e5ecf7] text-[#31476f]";
+
   const totalCountPillClass = `inline-flex min-w-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full border-2 px-2 py-1 text-center text-[11px] font-bold ${totalCountPillColors}`;
+
   const unplannedCountPillClass = `inline-flex min-w-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-2 py-1.25 text-center text-[11px] font-medium ${countPillColors}`;
+
   const collapseByFive = () => {
     const list = locationListRef.current;
     const rows = list ? Array.from(list.querySelectorAll<HTMLElement>("article")).slice(0, 5) : [];
@@ -93,6 +101,7 @@ export default function LocationList({
     if (distance)
       requestAnimationFrame(() => window.scrollBy({ top: -distance, behavior: "smooth" }));
   };
+
   return (
     <section
       className={`mb-5.5 min-w-0 max-[1240px]:mb-5 ${kind === "one-time" ? "mt-0 border-l border-[#dce3ed] pl-7 max-[1240px]:mt-0.5 max-[1240px]:border-l-0 max-[1240px]:border-t max-[1240px]:pt-6 max-[1240px]:pl-0" : ""}`}

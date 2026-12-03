@@ -47,6 +47,7 @@ export default function EmployeeScheduleRow({
     const roundedHours = Math.round(minutes / 15) / 4;
     return `${roundedHours.toLocaleString("fi-FI", { maximumFractionDigits: 2 })} h`;
   };
+
   const dailyHoursExceeded = dailyWorkMinutes > 7.5 * 60;
   const dailyHoursLabel = dailyHoursExceeded ? "Päivän työtunnit ylittävät 7,5 h." : undefined;
   const weeklyHourLimit = weeklyWorkHourLimits[employee.employmentCategory];
@@ -54,6 +55,7 @@ export default function EmployeeScheduleRow({
   const weeklyHoursLabel = weeklyHoursExceeded
     ? `Viikon työtunnit ylittävät sopimuksen tuntirajan (${weeklyHourLimit} h/vko).`
     : undefined;
+
   return (
     <div className="contents">
       <div
