@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import type { Employee, Location, Weekday } from "./mock-data/types";
+import type { Employee, EmployeeAvailability, Location, Weekday } from "./mock-data/types";
 import { employees } from "./mock-data/employees";
-import { fetchEmployeeAvailability } from "./mock-data/availability";
-import { oneTime } from "./mock-data/one-time";
-import { recurring } from "./mock-data/recurring";
+import { oneTime } from "./mock-data/one-time-locations";
+import { recurring } from "./mock-data/recurring-locations";
 import { getTravelTime } from "./mock-data/travel-times";
 import Header from "./components/layout/Header";
 import MainSection from "./components/layout/MainSection";
@@ -17,11 +16,24 @@ import {
   type Plan,
   type PositionedJob,
 } from "./components/schedule/types";
+import {
+  generateWeeklyPlan,
+  type GenerateWeekResult,
+} from "./components/schedule/generateWeeklyPlan";
 import { getScheduledWorkMinutes } from "./components/schedule/workTime";
 import { addDays, dateStamp, dayKey, demoWeek } from "./utils/date";
 
 const STORE = "vuorosuunnittelu-demo-plan-v1";
 const availabilityWeekdays: Weekday[] = ["monday", "tuesday", "wednesday", "thursday", "friday"];
+
+function getAvailabilityForWeek(weekStartDate: string): EmployeeAvailability[] {
+  if (weekStartDate !== dateStamp(demoWeek)) return [];
+  return employees.map(({ id, availableWeekdays }) => ({
+    employeeId: id,
+    weekStartDate,
+    availableWeekdays,
+  }));
+}
 
 const storedPlan = (): Plan => {
   try {
@@ -36,7 +48,8 @@ function App() {
   const [week, setWeek] = useState(demoWeek);
   const [day, setDay] = useState(0);
   const [plan, setPlan] = useState<Plan>(storedPlan);
-  const [availableEmployeeIds, setAvailableEmployeeIds] = useState<Set<string> | null>(null);
+  const [weeklyPlanPreview, setWeeklyPlanPreview] = useState<GenerateWeekResult | null>(null);
+  const [isGeneratingPlan, setIsGeneratingPlan] = useState(false);
   const [sorts, setSorts] = useState<Record<"recurring" | "one-time", SortKey>>({
     recurring: "duration",
     "one-time": "duration",
@@ -56,33 +69,16 @@ function App() {
   const [showScheduledOneTime, setShowScheduledOneTime] = useState(false);
   const scheduleRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    let active = true;
-    setAvailableEmployeeIds(null);
-    fetchEmployeeAvailability(dateStamp(week)).then((availability) => {
-      if (!active) return;
-      const currentWeekday = availabilityWeekdays[day] ?? "monday";
-      setAvailableEmployeeIds(
-        new Set(
-          availability
-            .filter((entry) => entry.availableWeekdays.includes(currentWeekday))
-            .map((entry) => entry.employeeId),
-        ),
-      );
-    });
-    return () => {
-      active = false;
-    };
-  }, [week, day]);
-
+  const isPlanPreview = weeklyPlanPreview !== null;
+  const visiblePlan = weeklyPlanPreview?.plan ?? plan;
   const key = dayKey(week, day);
-  const assignments = plan[key] ?? [];
+  const assignments = visiblePlan[key] ?? [];
   // This plan is the source of truth for planned dates; empty mock data stays unchanged.
   const scheduledDateByLocation = new Map<string, string>();
   const scheduledEmployeeByLocation = new Map<string, string>();
   for (let weekday = 0; weekday < 5; weekday++) {
     const date = dateStamp(addDays(week, weekday));
-    for (const assignment of plan[dayKey(week, weekday)] ?? []) {
+    for (const assignment of visiblePlan[dayKey(week, weekday)] ?? []) {
       if (!scheduledDateByLocation.has(assignment.locationId)) {
         scheduledDateByLocation.set(assignment.locationId, date);
         const employeeName = employees.find(
@@ -103,6 +99,13 @@ function App() {
     ? locationsById.get(assignmentLocationId)
     : undefined;
   const isAssigning = assignmentLocation !== undefined;
+  const availability = getAvailabilityForWeek(dateStamp(week));
+  const currentWeekday = availabilityWeekdays[day] ?? "monday";
+  const availableEmployeeIds = new Set(
+    availability
+      .filter((entry) => entry.availableWeekdays.includes(currentWeekday))
+      .map((entry) => entry.employeeId),
+  );
 
   // Assignment mode is deliberately transient: only confirmation writes to the persisted plan.
   useEffect(() => {
@@ -126,6 +129,35 @@ function App() {
     setPlan(next);
     localStorage.setItem(STORE, JSON.stringify(next));
   };
+  const generatePlan = async () => {
+    if (isGeneratingPlan || isPlanPreview) return;
+    setNotice("");
+    setIsGeneratingPlan(true);
+    try {
+      await new Promise<void>((resolve) => {
+        window.requestAnimationFrame(() => resolve());
+      });
+      setWeeklyPlanPreview(
+        generateWeeklyPlan({
+          weekStart: dateStamp(week),
+          locations: allLocations,
+          employees,
+          availability,
+          travelMinutes: getTravelTime,
+        }),
+      );
+    } catch (error) {
+      console.error("Weekly plan generation failed:", error);
+      setNotice("Suunnitelman luominen epäonnistui. Yritä uudelleen.");
+    } finally {
+      setIsGeneratingPlan(false);
+    }
+  };
+  const acceptGeneratedPlan = () => {
+    if (!weeklyPlanPreview) return;
+    save({ ...plan, ...weeklyPlanPreview.plan });
+    setWeeklyPlanPreview(null);
+  };
   const beginAssignment = (location: Location) => {
     if (isAssigning) return;
     if (locationsPlacedThisWeek.has(location.id)) {
@@ -138,7 +170,7 @@ function App() {
   };
   const confirmAssignment = (employeeId: string) => {
     if (!assignmentLocation || !assignmentLocationId) return;
-    if (availableEmployeeIds && !availableEmployeeIds.has(employeeId)) return;
+    if (!availableEmployeeIds.has(employeeId)) return;
     // The selected job enters the existing sequence only after explicit confirmation.
     save({ ...plan, [key]: [...assignments, { locationId: assignmentLocationId, employeeId }] });
     setAssignmentLocationId(null);
@@ -200,21 +232,19 @@ function App() {
 
   const weeklyWorkMinutesByEmployee = new Map(employees.map((employee) => [employee.id, 0]));
   for (let weekday = 0; weekday < 5; weekday++) {
-    const weekdayAssignments = plan[dayKey(week, weekday)] ?? [];
+    const weekdayAssignments = visiblePlan[dayKey(week, weekday)] ?? [];
     for (const employee of employees) {
       const employeeJobs = layoutFor(
         weekdayAssignments.filter((assignment) => assignment.employeeId === employee.id),
       );
       weeklyWorkMinutesByEmployee.set(
         employee.id,
-        (weeklyWorkMinutesByEmployee.get(employee.id) ?? 0) +
-          getScheduledWorkMinutes(employeeJobs),
+        (weeklyWorkMinutesByEmployee.get(employee.id) ?? 0) + getScheduledWorkMinutes(employeeJobs),
       );
     }
   }
 
-  const isAvailableToday = (employee: Employee) =>
-    availableEmployeeIds === null || availableEmployeeIds.has(employee.id);
+  const isAvailableToday = (employee: Employee) => availableEmployeeIds.has(employee.id);
   const employeeGroups: EmployeeGroup[] = [
     {
       id: "full-time",
@@ -252,22 +282,27 @@ function App() {
           week={week}
           day={day}
           disabled={isAssigning}
+          weekDisabled={isPlanPreview}
+          isPlanPreview={isPlanPreview}
+          isGeneratingPlan={isGeneratingPlan}
+          canGeneratePlan={!isGeneratingPlan && !isPlanPreview}
           onWeekChange={setWeek}
           onDayChange={setDay}
+          onGeneratePlan={generatePlan}
         />
         <MainSection
           week={week}
           day={day}
           notice={notice}
-          isAssigning={isAssigning}
+          isAssigning={isAssigning || isGeneratingPlan || isPlanPreview}
           onDismissNotice={() => setNotice("")}
         >
           <div
-            className={`grid grid-cols-2 items-start gap-7 max-[1240px]:grid-cols-1 max-[1240px]:gap-1.25 ${isAssigning ? "pointer-events-none opacity-[.36] transition-opacity" : ""}`}
+            className={`grid grid-cols-2 items-start gap-7 max-[1240px]:grid-cols-1 max-[1240px]:gap-1.25 ${isAssigning || isGeneratingPlan || isPlanPreview ? "pointer-events-none opacity-[.36] transition-opacity" : ""}`}
             aria-label="Siivouskohteet"
           >
             <LocationList
-              title="Vakiokohteet"
+              title="Viikon vakiokohteet"
               kicker="TOISTUVAT TYÖT"
               kind="recurring"
               locations={recurringLocations}
@@ -294,11 +329,11 @@ function App() {
               onDirection={(sort) =>
                 setDirection((current) => ({ ...current, [sort]: !current[sort] }))
               }
-              disabled={isAssigning}
+              disabled={isAssigning || isGeneratingPlan || isPlanPreview}
               onAdd={beginAssignment}
             />
             <LocationList
-              title="Kertaluonteiset kohteet"
+              title="Kertaluontoiset kohteet"
               kicker="VIIKON LISÄTYÖT"
               kind="one-time"
               locations={oneTimeLocations}
@@ -325,7 +360,7 @@ function App() {
               onDirection={(sort) =>
                 setDirection((current) => ({ ...current, [sort]: !current[sort] }))
               }
-              disabled={isAssigning}
+              disabled={isAssigning || isGeneratingPlan || isPlanPreview}
               onAdd={beginAssignment}
             />
           </div>
@@ -333,6 +368,7 @@ function App() {
             key={key}
             scheduleRef={scheduleRef}
             isAssigning={isAssigning}
+            isPlanPreview={isPlanPreview}
             assignmentLocation={assignmentLocation}
             assignmentLocationId={assignmentLocationId}
             onCancelAssignment={() => setAssignmentLocationId(null)}
@@ -351,6 +387,41 @@ function App() {
           />
         </MainSection>
       </div>
+      {weeklyPlanPreview && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-3 pb-5">
+          <section
+            className="pointer-events-auto flex w-full max-w-[780px] items-center justify-between gap-5 rounded-lg border border-[#dce4f1] bg-white px-4 py-3.5 shadow-[0_12px_36px_#14295b35] max-[720px]:flex-col max-[720px]:items-stretch max-[720px]:gap-3 max-[720px]:px-3 max-[720px]:py-3"
+            aria-label="Suunnitelman esikatselu"
+          >
+            <div className="min-w-0">
+              <h2 className="m-0 text-[13px] font-bold text-[#1c2947]">Suunnitelman esikatselu</h2>
+              <p className="mt-1 text-[11px] leading-[1.4] text-[#596780]">
+                Voit muokata työvuoroja manuaalisesti hyväksymisen jälkeen.
+              </p>
+              {weeklyPlanPreview.notPlaced.length > 0 && (
+                <p className="mt-1 text-[11px] font-semibold text-[#7a1811]">
+                  {weeklyPlanPreview.notPlaced.length} kohdetta ei mahtunut suunnitelmaan. Voit
+                  yrittää korjata asian manuaalisesti.
+                </p>
+              )}
+            </div>
+            <div className="flex shrink-0 gap-2 max-[720px]:justify-end">
+              <button
+                className="rounded-md border border-[#13275e] bg-white px-3.5 py-2 text-[11px] font-bold text-[#13275e] transition-colors hover:bg-[#f1f4fb]"
+                onClick={() => setWeeklyPlanPreview(null)}
+              >
+                Peruuta
+              </button>
+              <button
+                className="rounded-md border border-[#13275e] bg-[#13275e] px-3.5 py-2 text-[11px] font-bold text-white transition-colors hover:bg-[#0f1f52]"
+                onClick={acceptGeneratedPlan}
+              >
+                Hyväksy
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }

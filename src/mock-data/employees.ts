@@ -1,6 +1,6 @@
 import type { Employee } from "./types";
 
-/** Fictional employee records used by the local demo. Edit these entries directly to adjust the team. */
+/** Fictional employee records and their availability for the demo week. */
 export const employees: Employee[] = [
   {
     id: "e01",
@@ -8,6 +8,7 @@ export const employees: Employee[] = [
     employmentCategory: "full-time",
     wage: 16.3,
     isInTraining: false,
+    availableWeekdays: ["monday", "tuesday", "thursday", "friday"],
   },
   {
     id: "e02",
@@ -15,6 +16,7 @@ export const employees: Employee[] = [
     employmentCategory: "full-time",
     wage: 16.18,
     isInTraining: false,
+    availableWeekdays: ["monday", "tuesday", "wednesday", "thursday", "friday"],
   },
   {
     id: "e03",
@@ -22,6 +24,7 @@ export const employees: Employee[] = [
     employmentCategory: "full-time",
     wage: 16.12,
     isInTraining: false,
+    availableWeekdays: ["monday", "tuesday", "wednesday", "thursday", "friday"],
   },
   {
     id: "e04",
@@ -29,13 +32,15 @@ export const employees: Employee[] = [
     employmentCategory: "full-time",
     wage: 16.05,
     isInTraining: false,
+    availableWeekdays: ["monday", "tuesday", "wednesday", "thursday", "friday"],
   },
   {
     id: "e05",
     name: "Emilia Heikkinen",
     employmentCategory: "full-time",
-    wage: 16.0,
+    wage: 16,
     isInTraining: false,
+    availableWeekdays: ["monday", "tuesday", "wednesday", "thursday", "friday"],
   },
   {
     id: "e06",
@@ -43,34 +48,7 @@ export const employees: Employee[] = [
     employmentCategory: "full-time",
     wage: 15.98,
     isInTraining: false,
-  },
-  {
-    id: "e07",
-    name: "Olivia Hämäläinen",
-    employmentCategory: "full-time",
-    wage: 15.94,
-    isInTraining: false,
-  },
-  {
-    id: "e08",
-    name: "Onni Laine",
-    employmentCategory: "full-time",
-    wage: 15.91,
-    isInTraining: false,
-  },
-  {
-    id: "e09",
-    name: "Ella Koskinen",
-    employmentCategory: "full-time",
-    wage: 15.88,
-    isInTraining: false,
-  },
-  {
-    id: "e10",
-    name: "Eetu Järvinen",
-    employmentCategory: "full-time",
-    wage: 15.84,
-    isInTraining: false,
+    availableWeekdays: ["monday", "tuesday", "wednesday", "thursday", "friday"],
   },
   {
     id: "e11",
@@ -78,6 +56,7 @@ export const employees: Employee[] = [
     employmentCategory: "part-time",
     wage: 15.92,
     isInTraining: false,
+    availableWeekdays: ["monday", "tuesday", "thursday"],
   },
   {
     id: "e12",
@@ -85,6 +64,7 @@ export const employees: Employee[] = [
     employmentCategory: "part-time",
     wage: 15.85,
     isInTraining: false,
+    availableWeekdays: ["monday", "tuesday", "wednesday", "thursday"],
   },
   {
     id: "e13",
@@ -92,6 +72,7 @@ export const employees: Employee[] = [
     employmentCategory: "part-time",
     wage: 15.78,
     isInTraining: false,
+    availableWeekdays: ["monday", "tuesday", "wednesday", "thursday"],
   },
   {
     id: "e14",
@@ -99,6 +80,7 @@ export const employees: Employee[] = [
     employmentCategory: "part-time",
     wage: 15.72,
     isInTraining: false,
+    availableWeekdays: ["monday", "wednesday", "thursday"],
   },
   {
     id: "e15",
@@ -106,27 +88,7 @@ export const employees: Employee[] = [
     employmentCategory: "part-time",
     wage: 15.66,
     isInTraining: false,
-  },
-  {
-    id: "e16",
-    name: "Matias Kallio",
-    employmentCategory: "part-time",
-    wage: 15.6,
-    isInTraining: false,
-  },
-  {
-    id: "e17",
-    name: "Helmi Karjalainen",
-    employmentCategory: "part-time",
-    wage: 15.55,
-    isInTraining: false,
-  },
-  {
-    id: "e18",
-    name: "Aaro Jokinen",
-    employmentCategory: "part-time",
-    wage: 15.5,
-    isInTraining: false,
+    availableWeekdays: ["monday", "thursday", "friday"],
   },
   {
     id: "e19",
@@ -134,20 +96,15 @@ export const employees: Employee[] = [
     employmentCategory: "part-time",
     wage: 12.5,
     isInTraining: true,
-  },
-  {
-    id: "e20",
-    name: "Daniel Ahonen",
-    employmentCategory: "part-time",
-    wage: 12.5,
-    isInTraining: true,
+    availableWeekdays: ["monday", "tuesday", "thursday"],
   },
   {
     id: "e21",
     name: "Lumi Niskanen",
     employmentCategory: "gig-worker",
-    wage: 16.0,
+    wage: 16,
     isInTraining: false,
+    availableWeekdays: ["monday", "tuesday"],
   },
   {
     id: "e22",
@@ -155,6 +112,7 @@ export const employees: Employee[] = [
     employmentCategory: "gig-worker",
     wage: 15.96,
     isInTraining: false,
+    availableWeekdays: ["tuesday", "wednesday", "thursday", "friday"],
   },
   {
     id: "e23",
@@ -162,6 +120,7 @@ export const employees: Employee[] = [
     employmentCategory: "gig-worker",
     wage: 15.91,
     isInTraining: false,
+    availableWeekdays: ["monday", "tuesday", "wednesday", "thursday"],
   },
   {
     id: "e24",
@@ -169,6 +128,7 @@ export const employees: Employee[] = [
     employmentCategory: "gig-worker",
     wage: 15.87,
     isInTraining: false,
+    availableWeekdays: ["monday", "tuesday", "thursday"],
   },
   {
     id: "e25",
@@ -176,13 +136,7 @@ export const employees: Employee[] = [
     employmentCategory: "gig-worker",
     wage: 15.82,
     isInTraining: false,
-  },
-  {
-    id: "e26",
-    name: "Rasmus Miettinen",
-    employmentCategory: "gig-worker",
-    wage: 15.78,
-    isInTraining: false,
+    availableWeekdays: ["monday", "tuesday", "wednesday", "thursday", "friday"],
   },
   {
     id: "e27",
@@ -190,26 +144,6 @@ export const employees: Employee[] = [
     employmentCategory: "gig-worker",
     wage: 12.5,
     isInTraining: true,
-  },
-  {
-    id: "e28",
-    name: "Arttu Peltonen",
-    employmentCategory: "gig-worker",
-    wage: 15.58,
-    isInTraining: false,
-  },
-  {
-    id: "e29",
-    name: "Linnea Aaltonen",
-    employmentCategory: "gig-worker",
-    wage: 15.43,
-    isInTraining: false,
-  },
-  {
-    id: "e30",
-    name: "Joonas Hiltunen",
-    employmentCategory: "gig-worker",
-    wage: 12.5,
-    isInTraining: true,
+    availableWeekdays: ["tuesday", "wednesday", "thursday", "friday"],
   },
 ];

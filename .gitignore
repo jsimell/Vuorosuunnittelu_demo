@@ -45,3 +45,6 @@ Thumbs.db
 
 # AWS credentials and configuration
 .aws/
+
+# Tests
+tests/

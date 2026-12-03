@@ -8,6 +8,7 @@ export interface Employee {
   employmentCategory: EmploymentCategory;
   wage: number;
   isInTraining: boolean;
+  availableWeekdays: Weekday[]; // The weekdays this employee is available to work in the demo week.
 }
 
 export interface EmployeeAvailability {
@@ -43,8 +44,3 @@ export interface OneTimeLocation extends LocationBase {
   plannedCleaningDate: string | null;
 }
 export type Location = RecurringLocation | OneTimeLocation;
-export interface TravelTime {
-  fromLocationId: string;
-  toLocationId: string;
-  durationMinutes: number;
-}

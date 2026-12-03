@@ -10,6 +10,7 @@ import { getScheduledWorkMinutes } from "./workTime";
 interface DayScheduleProps {
   scheduleRef: RefObject<HTMLElement | null>;
   isAssigning: boolean;
+  isPlanPreview: boolean;
   assignmentLocation: Location | undefined;
   assignmentLocationId: string | null;
   onCancelAssignment: () => void;
@@ -34,6 +35,7 @@ interface DayScheduleProps {
 export default function DaySchedule({
   scheduleRef,
   isAssigning,
+  isPlanPreview,
   assignmentLocation,
   assignmentLocationId,
   onCancelAssignment,
@@ -60,7 +62,7 @@ export default function DaySchedule({
     registerTimeline,
   } = useScheduleReordering({
     assignments,
-    isAssigning,
+    isAssigning: isAssigning || isPlanPreview,
     employeeGroups,
     isAvailableToday,
     layoutFor,
@@ -98,6 +100,10 @@ export default function DaySchedule({
                 Peruuta lisäys
               </button>
             </div>
+          ) : isPlanPreview ? (
+            <p className="mt-1.75 text-[13px] text-[#596780]">
+              Esikatsele ehdotettua työvuorosuunnitelmaa viikonpäivä kerrallaan.
+            </p>
           ) : (
             <p className="mt-1.75 text-[13px] text-[#596780]">
               Siirtele olemassa olevia siivouskohteita raahaamalla tai lisää uusi kohde ylhäällä
@@ -212,9 +218,7 @@ export default function DaySchedule({
                   );
                   const dailyWorkMinutes = getScheduledWorkMinutes(displayedJobs);
                   const committedDailyWorkMinutes = getScheduledWorkMinutes(
-                    layoutFor(
-                      assignments.filter((item) => item.employeeId === employee.id),
-                    ),
+                    layoutFor(assignments.filter((item) => item.employeeId === employee.id)),
                   );
                   const weeklyWorkMinutes =
                     (weeklyWorkMinutesByEmployee.get(employee.id) ?? 0) +
@@ -228,10 +232,12 @@ export default function DaySchedule({
                       dailyWorkMinutes={dailyWorkMinutes}
                       weeklyWorkMinutes={weeklyWorkMinutes}
                       isAssigning={isAssigning}
+                      isPlanPreview={isPlanPreview}
                       isPreviewEmployee={Boolean(isPreviewEmployee)}
                       displayedJobs={displayedJobs}
                       onPreview={onPreviewEmployee}
                       onConfirmAssignment={onConfirmAssignment}
+                      onCancelAssignment={onCancelAssignment}
                       onRemoveJob={onRemoveJob}
                       onTaskPointerDown={(event, position) =>
                         onTaskPointerDown(event, position, employee.id)

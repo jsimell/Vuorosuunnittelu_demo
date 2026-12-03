@@ -1,6 +1,5 @@
-import { oneTime } from "./one-time";
-import { recurring } from "./recurring";
-import type { TravelTime } from "./types";
+import { oneTime } from "./one-time-locations";
+import { recurring } from "./recurring-locations";
 
 /**
  * Stable mock routing nodes cover all customer sites.
@@ -41,14 +40,3 @@ export function getTravelTime(fromLocationId: string, toLocationId: string): num
   const estimate = 12 + distanceKm * 0.45 + ((fromLocationId.length + toLocationId.length) % 4);
   return Math.min(45, Math.max(15, Math.round(estimate)));
 }
-
-/** Materialized bidirectional rows are available for consumers that expect table-shaped data. */
-export const travelTimes: TravelTime[] = travelLocationIds.flatMap((from, i) =>
-  travelLocationIds.slice(i + 1).flatMap((to) => {
-    const durationMinutes = getTravelTime(from, to)!;
-    return [
-      { fromLocationId: from, toLocationId: to, durationMinutes },
-      { fromLocationId: to, toLocationId: from, durationMinutes },
-    ];
-  }),
-);

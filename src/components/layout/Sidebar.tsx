@@ -1,20 +1,39 @@
 import { useLayoutEffect, useRef } from "react";
-import { addDays, dateLabel, dateStamp, demoWeek, weekNo, weekStart, weekdays, weeks } from "../../utils/date";
+import {
+  addDays,
+  dateLabel,
+  dateStamp,
+  demoWeek,
+  weekNo,
+  weekStart,
+  weekdays,
+  weeks,
+} from "../../utils/date";
 
 interface SidebarProps {
   week: Date;
   day: number;
   disabled: boolean;
+  weekDisabled: boolean;
+  isPlanPreview: boolean;
+  isGeneratingPlan: boolean;
+  canGeneratePlan: boolean;
   onWeekChange: (week: Date) => void;
   onDayChange: (day: number) => void;
+  onGeneratePlan: () => void;
 }
 
 export default function Sidebar({
   week,
   day,
   disabled,
+  weekDisabled,
+  isPlanPreview,
+  isGeneratingPlan,
+  canGeneratePlan,
   onWeekChange,
   onDayChange,
+  onGeneratePlan,
 }: SidebarProps) {
   const weekSelectRef = useRef<HTMLSelectElement>(null);
   const weekOptions = weeks.map(
@@ -51,7 +70,7 @@ export default function Sidebar({
       className={`sticky top-17 z-8 flex h-[calc(100vh-68px)] w-max shrink-0 flex-col overflow-y-auto border-r border-[#edf0f6] bg-[#f1f4fb] px-4.75 pb-5 pt-7.25 max-[720px]:top-14.5 max-[720px]:grid max-[720px]:h-auto max-[720px]:min-h-0 max-[720px]:w-full max-[720px]:grid-cols-[1fr_1.5fr] max-[720px]:gap-x-3 max-[720px]:gap-y-2 max-[720px]:overflow-visible max-[720px]:border-r-0 max-[720px]:border-b max-[720px]:border-[#e9edf4] max-[720px]:px-4 max-[720px]:py-3.5 ${disabled ? "pointer-events-none opacity-[.36]" : ""}`}
     >
       <label
-        className="mb-2 mt-5.75 block text-[13px] font-bold text-[#4d5871] max-[720px]:my-0.5 max-[720px]:self-center"
+        className="mb-2 mt-5.75 block text-[14px] font-bold text-[#2e3442] max-[720px]:my-0.5 max-[720px]:self-center"
         htmlFor="week-select"
       >
         Suunnitteluviikko
@@ -61,7 +80,7 @@ export default function Sidebar({
         ref={weekSelectRef}
         id="week-select"
         value={dateStamp(week)}
-        disabled={disabled}
+        disabled={disabled || weekDisabled || isGeneratingPlan}
         onChange={(e) => {
           const selectedWeek = weekStart(new Date(`${e.target.value}T00:00:00`));
           if (dateStamp(selectedWeek) === enabledWeekKey) onWeekChange(selectedWeek);
@@ -85,7 +104,7 @@ export default function Sidebar({
           <button
             key={name}
             className={`flex h-10.5 items-center justify-between rounded-md border-0 px-2.5 text-left text-[13px] text-[#4e5a73] max-[720px]:h-9 max-[720px]:min-w-18.5 max-[720px]:flex-1 max-[720px]:justify-center max-[720px]:gap-1.25 max-[720px]:px-1.75 max-[720px]:text-[11px] ${day === i ? "bg-[#e1eafa] font-bold text-[#00104e] shadow-[inset_2px_0_#13275e] max-[720px]:shadow-[inset_0_-2px_#13275e,inset_0_0_0_1px_#dce4f2]" : "bg-transparent"}`}
-            disabled={disabled}
+            disabled={disabled || isGeneratingPlan}
             onClick={() => onDayChange(i)}
           >
             <span>{name}</span>
@@ -97,6 +116,42 @@ export default function Sidebar({
           </button>
         ))}
       </nav>
+      {!isPlanPreview && (
+        <section className="mt-auto w-64 max-w-full pt-7 max-[720px]:col-span-2 max-[720px]:mt-0 max-[720px]:w-full max-[720px]:pt-3">
+          <div className="mb-4 h-px bg-[#e1e6ef]" />
+          <h2 className="mb-2 mt-5.75 block text-[14px] font-bold text-[#2e3442] max-[720px]:my-0.5 max-[720px]:self-center">
+            Generoi vuorosuunnitelma
+          </h2>
+          <p className="mt-2 text-[11px] leading-[1.5] text-[#596780]">
+            Luo ehdotus viikon työvuoroista. Järjestelmä ottaa huomioon työntekijöiden saatavuuden,
+            tuntirajat, siivousten keston sekä siirtymät. Voit tarkistaa ehdotuksen ennen
+            hyväksymistä.
+          </p>
+          <div className="mt-3 flex justify-center">
+            {isGeneratingPlan ? (
+              <div
+                className="inline-flex items-center gap-2 rounded-md border border-[#dce4f1] bg-white px-3 py-2 text-[11px] font-semibold text-[#31476f]"
+                role="status"
+                aria-live="polite"
+              >
+                <span
+                  className="h-4 w-4 animate-spin rounded-full border-2 border-[#dce4f1] border-t-[#13275e]"
+                  aria-hidden="true"
+                />
+                Luodaan suunnitelmaa...
+              </div>
+            ) : (
+              <button
+                className="w-full max-w-52 rounded-md border border-[#13275e] bg-[#13275e] px-3 py-2 text-[11px] font-bold text-white transition-colors hover:bg-[#0f1f52] disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={!canGeneratePlan}
+                onClick={onGeneratePlan}
+              >
+                Luo suunnitelma
+              </button>
+            )}
+          </div>
+        </section>
+      )}
     </aside>
   );
 }

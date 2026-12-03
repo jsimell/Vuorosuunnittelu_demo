@@ -194,7 +194,7 @@ export default function LocationList({
             ? "Hakuehdoilla ei löytynyt kohteita."
             : showScheduled
               ? "Ei näytettäviä kohteita."
-              : "Kaikki kohteet on aikataulutettu tälle viikolle."}
+              : "Kaikki viikon kohteet aikataulutettu."}
         </div>
       )}
       {visibleCount > 5 && matchingLocations.length > 5 && (
