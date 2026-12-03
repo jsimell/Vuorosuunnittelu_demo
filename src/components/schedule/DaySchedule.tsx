@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import { useState, type RefObject } from "react";
 import type { Employee, Location } from "../../mock-data/types";
 import { employees } from "../../mock-data/employees";
 import { formatDuration } from "../../utils/formatDuration";
@@ -26,6 +26,8 @@ interface DayScheduleProps {
   previewEmployeeId: string | null;
   onPreviewEmployee: (employeeId: string) => void;
   layoutFor: (jobs: Assignment[]) => PositionedJob[];
+  hasWeeklyAssignments: boolean;
+  onClearPlan: () => void;
 }
 
 /**
@@ -51,7 +53,10 @@ export default function DaySchedule({
   previewEmployeeId,
   onPreviewEmployee,
   layoutFor,
+  hasWeeklyAssignments,
+  onClearPlan,
 }: DayScheduleProps) {
+  const [isConfirmingClear, setIsConfirmingClear] = useState(false);
   const {
     dragPreview,
     dragStatus,
@@ -76,40 +81,77 @@ export default function DaySchedule({
       <div
         className={`mb-4.25 flex items-center justify-between max-[720px]:block ${isAssigning ? "mb-3" : ""}`}
       >
-        <div className="min-w-0 flex-1">
-          <span className="mb-1 block text-[11px] font-bold tracking-[.14em] text-[#5e6b85]">
-            TYÖVUOROT
-          </span>
-          <h2 className="m-0 [font:Manrope,DM_Sans,sans-serif] text-[18px] font-bold tracking-[-.04em] text-[#111d3c]">
-            Päivän työvuorosuunnittelu
-          </h2>
-          {isAssigning && assignmentLocation ? (
+        <div className="flex min-w-0 flex-1 items-center gap-4 pr-7 max-[1050px]:gap-2 max-[1050px]:pr-4 max-[720px]:flex-wrap max-[720px]:pr-0">
+          <div className="min-w-0 flex-1">
+            <span className="mb-1 block text-[11px] font-bold tracking-[.14em] text-[#5e6b85]">
+              TYÖVUOROT
+            </span>
+            <h2 className="m-0 [font:Manrope,DM_Sans,sans-serif] text-[18px] font-bold tracking-[-.04em] text-[#111d3c]">
+              Päivän työvuorosuunnittelu
+            </h2>
+            {isAssigning && assignmentLocation ? (
+              <div
+                className="mt-2.5 flex w-fit max-w-full flex-wrap items-center justify-start gap-2 rounded-md border border-[#aeb6c3] bg-[#e5e8ed] px-3 py-2.5 text-[12px] font-medium text-[#263246] shadow-[0_2px_8px_#14295b12]"
+                role="status"
+              >
+                <span>
+                  Valitse työntekijä kohteelle <strong>{assignmentLocation.address}</strong> (
+                  {formatDuration(assignmentLocation.duration)}). Vie osoitin riville
+                  esikatsellaksesi.
+                </span>
+                <button
+                  className="shrink-0 rounded border border-[#aeb9ca] bg-white px-1.75 py-1 text-[11px] font-bold text-[#263957] shadow-sm hover:bg-[#f4f6fa] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#456ba8]"
+                  onClick={onCancelAssignment}
+                >
+                  Peruuta lisäys
+                </button>
+              </div>
+            ) : isPlanPreview ? (
+              <p className="mt-1.75 text-[13px] text-[#596780]">
+                Esikatsele ehdotettua työvuorosuunnitelmaa viikonpäivä kerrallaan.
+              </p>
+            ) : (
+              <p className="mt-1.75 text-[13px] text-[#596780]">
+                Siirtele olemassa olevia siivouskohteita raahaamalla tai lisää uusi kohde ylhäällä
+                olevasta listasta.
+              </p>
+            )}
+          </div>
+          {hasWeeklyAssignments && isConfirmingClear ? (
             <div
-              className="mt-2.5 flex w-fit max-w-full flex-wrap items-center justify-start gap-2 rounded-md border border-[#aeb6c3] bg-[#e5e8ed] px-3 py-2.5 text-[12px] font-medium text-[#263246] shadow-[0_2px_8px_#14295b12]"
-              role="status"
+              className="flex shrink-0 items-center gap-1.5 text-[11px]"
+              role="group"
+              aria-label="Tyhjennä suunnitelma"
             >
-              <span>
-                Valitse työntekijä kohteelle <strong>{assignmentLocation.address}</strong> (
-                {formatDuration(assignmentLocation.duration)}). Vie osoitin riville
-                esikatsellaksesi.
+              <span className="font-semibold text-[#13275e]">
+                Tyhjennä koko viikon suunnitelma?
               </span>
               <button
-                className="shrink-0 rounded border border-[#aeb9ca] bg-white px-1.75 py-1 text-[11px] font-bold text-[#263957] shadow-sm hover:bg-[#f4f6fa] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#456ba8]"
-                onClick={onCancelAssignment}
+                className="whitespace-nowrap rounded-md border border-[#13275e] bg-white px-2.5 py-1.25 font-bold text-[#13275e] transition-colors hover:bg-[#f1f4fb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#456ba8]"
+                onClick={() => setIsConfirmingClear(false)}
               >
-                Peruuta lisäys
+                Peruuta
+              </button>
+              <button
+                className="whitespace-nowrap rounded-md border border-[#13275e] bg-[#13275e] px-2.5 py-1.25 font-bold text-white transition-colors hover:bg-[#233b75] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#456ba8]"
+                onClick={() => {
+                  onClearPlan();
+                  setIsConfirmingClear(false);
+                }}
+              >
+                Tyhjennä
               </button>
             </div>
-          ) : isPlanPreview ? (
-            <p className="mt-1.75 text-[13px] text-[#596780]">
-              Esikatsele ehdotettua työvuorosuunnitelmaa viikonpäivä kerrallaan.
-            </p>
-          ) : (
-            <p className="mt-1.75 text-[13px] text-[#596780]">
-              Siirtele olemassa olevia siivouskohteita raahaamalla tai lisää uusi kohde ylhäällä
-              olevasta listasta.
-            </p>
-          )}
+          ) : hasWeeklyAssignments ? (
+            <button
+              className="flex shrink-0 items-center gap-1.25 rounded-md border border-[#13275e] bg-white px-2.5 py-1.25 text-[11px] font-bold text-[#13275e] transition-colors hover:bg-[#f1f4fb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#456ba8] disabled:cursor-not-allowed disabled:opacity-50"
+              onClick={() => setIsConfirmingClear(true)}
+              disabled={isAssigning || isPlanPreview}
+            >
+              <TrashIcon />
+              Tyhjennä suunnitelma
+            </button>
+          ) : null}
         </div>
         <div className="flex gap-3.75 text-[11px] text-[#56637b] max-[1050px]:gap-2 max-[720px]:mt-3">
           <span className="flex items-center gap-1.25">
@@ -260,5 +302,19 @@ export default function DaySchedule({
         {dragStatus}
       </div>
     </section>
+  );
+}
+
+function TrashIcon() {
+  return (
+    <svg aria-hidden="true" className="h-3 w-3" viewBox="0 0 16 16" fill="none">
+      <path
+        d="M2.5 4h11M6 4V2.5h4V4m2.5 0-.7 9H4.2l-.7-9m3 2.5v4m3-4v4"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }

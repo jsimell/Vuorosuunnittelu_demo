@@ -73,6 +73,10 @@ function App() {
   const visiblePlan = weeklyPlanPreview?.plan ?? plan;
   const key = dayKey(week, day);
   const assignments = visiblePlan[key] ?? [];
+  const weekDayKeys = Array.from({ length: 5 }, (_, weekday) => dayKey(week, weekday));
+  const hasWeeklyAssignments = weekDayKeys.some((dayKeyForWeekday) =>
+    (plan[dayKeyForWeekday] ?? []).some((assignment) => assignment.locationId),
+  );
   // This plan is the source of truth for planned dates; empty mock data stays unchanged.
   const scheduledDateByLocation = new Map<string, string>();
   const scheduledEmployeeByLocation = new Map<string, string>();
@@ -188,6 +192,12 @@ function App() {
   };
   const removeJob = (locationId: string) =>
     save({ ...plan, [key]: assignments.filter((item) => item.locationId !== locationId) });
+  const clearWeekPlan = () => {
+    setAssignmentLocationId(null);
+    const remainingPlan = { ...plan };
+    weekDayKeys.forEach((weekDayKey) => delete remainingPlan[weekDayKey]);
+    save(remainingPlan);
+  };
 
   const sorted = <T extends Location>(items: T[], kind: "recurring" | "one-time"): T[] => {
     const sort = sorts[kind];
@@ -384,6 +394,8 @@ function App() {
             previewEmployeeId={previewEmployeeId}
             onPreviewEmployee={setPreviewEmployeeId}
             layoutFor={layoutFor}
+            hasWeeklyAssignments={hasWeeklyAssignments}
+            onClearPlan={clearWeekPlan}
           />
         </MainSection>
       </div>
