@@ -88,7 +88,11 @@ export default function EmployeeScheduleRow({
         </div>
       </div>
       <div
-        className={`relative h-14.5 border-b border-[#e7ebf1] ${employeeIsAvailable ? "bg-white" : "bg-[#f5f6f8]"} bg-[repeating-linear-gradient(90deg,transparent_0,transparent_calc(10%-1px),#e9edf3_calc(10%-1px),#e9edf3_10%)] ${dropTarget !== null ? "shadow-[inset_0_0_0_2px_#8ba4cc]" : ""} ${isAssigning ? "cursor-crosshair" : ""}`}
+        className={`relative h-14.5 border-b border-[#e7ebf1] ${employeeIsAvailable ? "bg-white" : "bg-[#f5f6f8]"} ${dropTarget !== null ? "shadow-[inset_0_0_0_2px_#8ba4cc]" : ""} ${isAssigning ? "cursor-crosshair" : ""}`}
+        style={{
+          backgroundImage:
+            "repeating-linear-gradient(90deg, transparent 0, transparent calc(100% / 11 - 1px), #e9edf3 calc(100% / 11 - 1px), #e9edf3 calc(100% / 11))",
+        }}
         onMouseEnter={() => isAssigning && onPreview(employee.id)}
         onFocus={() => isAssigning && onPreview(employee.id)}
         ref={timelineRef}
@@ -97,7 +101,11 @@ export default function EmployeeScheduleRow({
       >
         <i
           className="pointer-events-none absolute bottom-0 top-0 border-l-2 border-dotted border-[#c4cedd]"
-          style={{ left: "90%" }}
+          style={{ left: "9.09%" }}
+        />
+        <i
+          className="pointer-events-none absolute bottom-0 top-0 border-l-2 border-dotted border-[#c4cedd]"
+          style={{ left: "90.91%" }}
         />
         {displayedJobs.map((position, index) => {
           const preview =
@@ -130,11 +138,11 @@ export default function EmployeeScheduleRow({
                     type="button"
                     className={`relative z-1 flex h-8.5 w-full min-w-13 cursor-crosshair flex-col justify-center gap-0.5 overflow-hidden rounded border border-dashed pl-1.5 pr-4.25 text-left leading-tight font-[inherit] shadow-[0_0_0_2px_#fff] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#456ba8] ${position.location.kind === "one-time" ? "border-[#9a7a32] bg-[#fff7df] text-[#674f1d]" : "border-[#456ba8] bg-[#f0f5fd] text-[#233b6c]"}`}
                     aria-label={`Lisää ${position.location.address} suunnitelmaan`}
-                    title={`${position.location.address} · ${position.location.duration} min`}
+                    title={`${position.location.address} · ${formatDuration(position.location.duration)}`}
                     onClick={() => onConfirmAssignment(employee.id)}
                   >
-                    <b className="overflow-hidden text-ellipsis whitespace-nowrap text-[10px] leading-tight">
-                      {position.location.address.split(",")[0]}
+                    <b className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[10px] leading-tight">
+                      {position.location.address}
                     </b>
                     <span
                       className={`min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[9px] leading-tight ${position.location.kind === "one-time" ? "text-[#735c2a]" : "text-[#425f90]"}`}
@@ -181,10 +189,10 @@ export default function EmployeeScheduleRow({
                       isPlanPreview ? undefined : (event) => onTaskKeyDown(event, position)
                     }
                     className={`relative z-1 flex h-8.5 min-w-13 touch-pan-y cursor-grab flex-col justify-center gap-0.5 overflow-hidden rounded border border-[#cad7ec] bg-[#eaf0fa] pl-1.5 pr-4.25 text-left leading-tight text-[#233b6c] active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#456ba8] ${position.location.kind === "one-time" ? "border-[#e7d596] bg-[#fbf2d9] text-[#674f1d]" : ""}`}
-                    title={`${position.location.address} · ${position.location.duration} min`}
+                    title={`${position.location.address} · ${formatDuration(position.location.duration)}`}
                   >
-                    <b className="overflow-hidden text-ellipsis whitespace-nowrap text-[10px] leading-tight">
-                      {position.location.address.split(",")[0]}
+                    <b className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[10px] leading-tight">
+                      {position.location.address}
                     </b>
                     <span
                       className={`min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[9px] leading-tight text-[#526585] ${position.location.kind === "one-time" ? "text-[#735c2a]" : ""}`}

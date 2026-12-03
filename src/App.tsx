@@ -10,7 +10,7 @@ import Sidebar from "./components/layout/Sidebar";
 import LocationList, { type SortKey } from "./components/locations/LocationList";
 import DaySchedule from "./components/schedule/DaySchedule";
 import {
-  TIMELINE_START_MINUTE,
+  WORKDAY_START_MINUTE,
   type Assignment,
   type EmployeeGroup,
   type Plan,
@@ -21,7 +21,7 @@ import {
   type GenerateWeekResult,
 } from "./components/schedule/generateWeeklyPlan";
 import { getScheduledWorkMinutes } from "./components/schedule/workTime";
-import { addDays, dateStamp, dayKey, demoWeek } from "./utils/date";
+import { addDays, dateLabel, dateStamp, dayKey, demoWeek } from "./utils/date";
 
 const STORE = "vuorosuunnittelu-demo-plan-v1";
 const availabilityWeekdays: Weekday[] = ["monday", "tuesday", "wednesday", "thursday", "friday"];
@@ -223,7 +223,7 @@ function App() {
 
   /** Starts the first cleaning at 08:00, then lays out jobs and inter-location travel sequentially. */
   const layoutFor = (jobs: Assignment[]): PositionedJob[] => {
-    let cursor = TIMELINE_START_MINUTE;
+    let cursor = WORKDAY_START_MINUTE;
     let previousLocation: string | undefined;
     const positioned: PositionedJob[] = [];
     for (const assignment of jobs) {
@@ -312,8 +312,8 @@ function App() {
             aria-label="Siivouskohteet"
           >
             <LocationList
-              title="Viikon vakiokohteet"
-              kicker="TOISTUVAT TYÖT"
+              title="Viikolla siivottavat vakiokohteet"
+              kicker="VAKIOKOHTEET"
               kind="recurring"
               locations={recurringLocations}
               totalCount={recurring.length}
@@ -343,8 +343,8 @@ function App() {
               onAdd={beginAssignment}
             />
             <LocationList
-              title="Kertaluontoiset kohteet"
-              kicker="VIIKON LISÄTYÖT"
+              title="Viikon kertaluontoiset siivoustyöt"
+              kicker="KEIKKAKOHTEET"
               kind="one-time"
               locations={oneTimeLocations}
               totalCount={oneTime.length}
@@ -376,6 +376,7 @@ function App() {
           </div>
           <DaySchedule
             key={key}
+            dateLabel={dateLabel(addDays(week, day))}
             scheduleRef={scheduleRef}
             isAssigning={isAssigning}
             isPlanPreview={isPlanPreview}

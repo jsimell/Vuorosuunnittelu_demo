@@ -8,6 +8,7 @@ import type { Assignment, EmployeeGroup, PositionedJob } from "./types";
 import { getScheduledWorkMinutes } from "./workTime";
 
 interface DayScheduleProps {
+  dateLabel: string;
   scheduleRef: RefObject<HTMLElement | null>;
   isAssigning: boolean;
   isPlanPreview: boolean;
@@ -35,6 +36,7 @@ interface DayScheduleProps {
  * and the temporary preview used while adding a location.
  */
 export default function DaySchedule({
+  dateLabel,
   scheduleRef,
   isAssigning,
   isPlanPreview,
@@ -83,11 +85,11 @@ export default function DaySchedule({
       >
         <div className="flex min-w-0 flex-1 items-center gap-4 pr-7 max-[1050px]:gap-2 max-[1050px]:pr-4 max-[720px]:flex-wrap max-[720px]:pr-0">
           <div className="min-w-0 flex-1">
-            <span className="mb-1 block text-[11px] font-bold tracking-[.14em] text-[#5e6b85]">
+            <span className="mb-1 block text-[12px] font-bold tracking-[.14em] text-[#5e6b85]">
               TYÖVUOROT
             </span>
             <h2 className="m-0 [font:Manrope,DM_Sans,sans-serif] text-[18px] font-bold tracking-[-.04em] text-[#111d3c]">
-              Päivän työvuorosuunnittelu
+              Päiväkohtainen työvuorosuunnitelma - {dateLabel}
             </h2>
             {isAssigning && assignmentLocation ? (
               <div
@@ -206,7 +208,10 @@ export default function DaySchedule({
             <div />
             <div />
             <div className="relative text-[9px] font-semibold text-[#66748c]">
-              <span className="absolute top-0 left-[90%] -translate-x-1/2 whitespace-nowrap">
+              <span className="absolute top-0 left-[9.09%] -translate-x-1/2 whitespace-nowrap">
+                Työaika alkaa aikaisintaan
+              </span>
+              <span className="absolute top-0 left-[90.91%] -translate-x-1/2 whitespace-nowrap">
                 Työaika päättyy viimeistään
               </span>
             </div>
@@ -220,12 +225,12 @@ export default function DaySchedule({
                 Työtunnit
               </div>
               <div className="relative h-9.75 border-b border-[#e9edf3] bg-[#e9edf6]">
-                {Array.from({ length: 11 }, (_, i) => (
+                {Array.from({ length: 12 }, (_, i) => (
                   <span
-                    className={`absolute bottom-2 text-[11px] text-[#5a6780] ${i === 0 ? "translate-x-0 pl-1" : i === 10 ? "-translate-x-full pr-1" : "-translate-x-1/2"}`}
+                    className={`absolute bottom-2 text-[11px] text-[#5a6780] ${i === 0 ? "translate-x-0 pl-1" : i === 11 ? "-translate-x-full pr-1" : "-translate-x-1/2"}`}
                     key={i}
-                    style={{ left: `${(i / 10) * 100}%` }}
-                  >{`${String(8 + i).padStart(2, "0")}:00`}</span>
+                    style={{ left: `${(i / 11) * 100}%` }}
+                  >{`${String(7 + i).padStart(2, "0")}:00`}</span>
                 ))}
               </div>
               {employeeGroups.flatMap((group) => [

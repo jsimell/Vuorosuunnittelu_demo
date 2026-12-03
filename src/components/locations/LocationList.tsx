@@ -55,7 +55,9 @@ export default function LocationList({
     const query = search.trim().toLocaleLowerCase("fi-FI");
     if (!query) return locations;
     return locations.filter((location) =>
-      location.address.toLocaleLowerCase("fi-FI").includes(query),
+      [location.address, location.subtitle].some((value) =>
+        value.toLocaleLowerCase("fi-FI").includes(query),
+      ),
     );
   }, [locations, search]);
   const sortOptions: [SortKey, string][] =
@@ -74,7 +76,11 @@ export default function LocationList({
     kind === "one-time"
       ? "border-[#eee1bc] bg-[#fbf2d9] text-[#78602b]"
       : "border-[#dce4f1] bg-[#edf2fa] text-[#31476f]";
-  const totalCountPillClass = `inline-flex min-w-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full border-2 px-2 py-1 text-center text-[11px] font-bold ${countPillColors}`;
+  const totalCountPillColors =
+    kind === "one-time"
+      ? "border-[#d9c98f] bg-[#f3edda] text-[#78602b]"
+      : "border-[#aebfdb] bg-[#e5ecf7] text-[#31476f]";
+  const totalCountPillClass = `inline-flex min-w-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full border-2 px-2 py-1 text-center text-[11px] font-bold ${totalCountPillColors}`;
   const unplannedCountPillClass = `inline-flex min-w-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-2 py-1.25 text-center text-[11px] font-medium ${countPillColors}`;
   const collapseByFive = () => {
     const list = locationListRef.current;
@@ -93,7 +99,7 @@ export default function LocationList({
     >
       <div className="mb-2.5 flex items-center justify-between">
         <div>
-          <span className="mb-1 block text-[11px] font-bold tracking-[.14em] text-[#5e6b85]">
+          <span className="mb-1 block text-[12px] font-bold tracking-[.14em] text-[#5e6b85]">
             {kicker}
           </span>
           <h2 className="m-0 font-[Manrope,DM_Sans,sans-serif] text-[18px] font-bold tracking-[-.04em] text-[#111d3c] max-[720px]:text-[17px]">
@@ -145,8 +151,8 @@ export default function LocationList({
           type="text"
           role="searchbox"
           value={search}
-          placeholder="Suodata osoitteen perusteella"
-          aria-label={`Suodata ${title.toLocaleLowerCase("fi-FI")} osoitteen perusteella`}
+          placeholder="Suodata osoitteen tai asiakkaan perusteella"
+          aria-label={`Suodata ${title.toLocaleLowerCase("fi-FI")} osoitteen tai asiakkaan perusteella`}
           onChange={(event) => setSearch(event.target.value)}
         />
         {search.length > 0 && (
