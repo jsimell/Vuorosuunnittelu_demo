@@ -115,19 +115,25 @@ function App() {
   useEffect(() => {
     if (assignmentLocationId) {
       scheduleRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    } else {
-      setPreviewEmployeeId(null);
     }
   }, [assignmentLocationId]);
 
   useEffect(() => {
     if (!isAssigning) return;
     const cancelOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setAssignmentLocationId(null);
+      if (event.key === "Escape") {
+        setAssignmentLocationId(null);
+        setPreviewEmployeeId(null);
+      }
     };
     window.addEventListener("keydown", cancelOnEscape);
     return () => window.removeEventListener("keydown", cancelOnEscape);
   }, [isAssigning]);
+
+  const cancelAssignment = () => {
+    setAssignmentLocationId(null);
+    setPreviewEmployeeId(null);
+  };
 
   const save = (next: Plan) => {
     setPlan(next);
@@ -184,6 +190,7 @@ function App() {
       }),
     });
     setAssignmentLocationId(null);
+    setPreviewEmployeeId(null);
   };
   const assignExisting = (locationId: string, employeeId: string) => {
     save({
@@ -373,7 +380,7 @@ function App() {
             isPlanPreview={isPlanPreview}
             assignmentLocation={assignmentLocation}
             assignmentLocationId={assignmentLocationId}
-            onCancelAssignment={() => setAssignmentLocationId(null)}
+            onCancelAssignment={cancelAssignment}
             onConfirmAssignment={confirmAssignment}
             assignments={assignments}
             weeklyWorkMinutesByEmployee={weeklyWorkMinutesByEmployee}

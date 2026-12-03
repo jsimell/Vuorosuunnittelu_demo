@@ -82,9 +82,7 @@ export function resolveNonOverlappingPlacement(
   const findGapPair = (minute: number) => {
     if (
       jobs.some(
-        (job) =>
-          minute > job.cleaningStart &&
-          minute < job.cleaningStart + job.location.duration,
+        (job) => minute > job.cleaningStart && minute < job.cleaningStart + job.location.duration,
       )
     ) {
       return undefined;
@@ -105,14 +103,12 @@ export function resolveNonOverlappingPlacement(
       draggedCenter < job.cleaningStart + job.location.duration,
   );
   const taskUnderCenter = jobs[taskUnderCenterIndex];
-  const precedingJob =
-    taskUnderCenterIndex > 0 ? jobs[taskUnderCenterIndex - 1] : undefined;
+  const precedingJob = taskUnderCenterIndex > 0 ? jobs[taskUnderCenterIndex - 1] : undefined;
   const gapPair =
     findGapPair(draggedCenter) ??
     (precedingJob &&
     taskUnderCenter &&
-    draggedCenter <
-      taskUnderCenter.cleaningStart + taskUnderCenter.location.duration / 2
+    draggedCenter < taskUnderCenter.cleaningStart + taskUnderCenter.location.duration / 2
       ? {
           precedingJob,
           followingIndex: taskUnderCenterIndex,
@@ -126,8 +122,7 @@ export function resolveNonOverlappingPlacement(
         gapPair.precedingJob.cleaningStart -
         gapPair.precedingJob.location.duration
   ) {
-    const startMinute =
-      gapPair.precedingJob.cleaningStart + gapPair.precedingJob.location.duration;
+    const startMinute = gapPair.precedingJob.cleaningStart + gapPair.precedingJob.location.duration;
     if (startMinute > DRAG_LATEST_START_MINUTE) return null;
 
     const shift = startMinute + duration - gapPair.followingJob.cleaningStart;
@@ -159,8 +154,7 @@ export function resolveNonOverlappingPlacement(
     const previousJob = jobs[thresholdIndex - 1];
     if (
       beforeStart >= DRAG_START_MINUTE &&
-      (!previousJob ||
-        previousJob.cleaningStart + previousJob.location.duration <= beforeStart)
+      (!previousJob || previousJob.cleaningStart + previousJob.location.duration <= beforeStart)
     ) {
       return { startMinute: beforeStart, shiftedStarts };
     }
@@ -180,10 +174,7 @@ export function resolveNonOverlappingPlacement(
   const followingJobs = jobs.slice(thresholdIndex + 1);
   const firstFollowingJob = followingJobs[0];
   if (firstFollowingJob) {
-    const shift = Math.max(
-      0,
-      draggedStart + duration - firstFollowingJob.cleaningStart,
-    );
+    const shift = Math.max(0, draggedStart + duration - firstFollowingJob.cleaningStart);
     if (shift > 0) {
       for (const job of followingJobs) {
         shiftedStarts.set(job.assignment.locationId, job.cleaningStart + shift);

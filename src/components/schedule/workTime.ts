@@ -9,8 +9,5 @@ export const weeklyWorkHourLimits: Record<EmploymentCategory, number> = {
 
 /** Adds cleaning and between-location travel time for every scheduled job. */
 export function getScheduledWorkMinutes(jobs: PositionedJob[]): number {
-  return jobs.reduce(
-    (total, job) => total + job.location.duration + job.travelMinutes,
-    0,
-  );
+  return jobs.reduce((total, job) => total + job.location.duration + job.travelMinutes, 0);
 }
