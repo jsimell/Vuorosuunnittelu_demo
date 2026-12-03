@@ -38,5 +38,7 @@ export function getTravelTime(fromLocationId: string, toLocationId: string): num
   const distanceKm = Math.hypot(from.x - to.x, from.y - to.y);
   // Keep the mock focused on typical metro-area trips, with a small deterministic variation.
   const estimate = 12 + distanceKm * 0.45 + ((fromLocationId.length + toLocationId.length) % 4);
-  return Math.min(45, Math.max(15, Math.round(estimate)));
+  // Travel estimates are intentionally coarse: 15-minute increments avoid false precision and match the timetable timing block sizes.
+  const roundedEstimate = Math.round(estimate / 15) * 15;
+  return Math.min(45, Math.max(15, roundedEstimate));
 }
