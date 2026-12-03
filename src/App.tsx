@@ -21,7 +21,7 @@ import {
   type GenerateWeekResult,
 } from "./components/schedule/generateWeeklyPlan";
 import { getScheduledWorkMinutes } from "./components/schedule/workTime";
-import { addDays, dateLabel, dateStamp, dayKey, demoWeek, weekdayDateLabel } from "./utils/date";
+import { addDays, dateStamp, dayKey, demoWeek, weekdayDateLabel } from "./utils/date";
 
 const STORE = "vuorosuunnittelu-demo-plan-v1";
 const availabilityWeekdays: Weekday[] = ["monday", "tuesday", "wednesday", "thursday", "friday"];
