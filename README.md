@@ -8,6 +8,11 @@ Selaimessa toimiva siivouspalveluyrityksen työvuorojen suunnittelutyökalu. Dem
 
 Demo on kokeiltavissa osoitteessa https://jsimell.github.io/Vuorosuunnittelu_demo/
 
+<br>
+
+<img width="1820" height="930" alt="image" src="https://github.com/user-attachments/assets/cb6cfee1-acf4-4d4b-9db3-b46fc29cdd25" />
+
+
 ## Käynnistäminen paikallisesti
 
 Mikäli haluat käynnistää demotyökalun paikallisesti, seuraa alla olevia ohjeita.
